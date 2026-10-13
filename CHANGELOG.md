@@ -10,6 +10,11 @@ All notable changes are documented here. The project follows semantic versioning
   C24 bile-acid amides through its terminal primary amine while retaining the
   indole nitrogen.
 
+### Changed
+
+- Reorganized the Workbench sidebar into visibly separated loading, new
+  generation, filtering, visualization, and export sections.
+
 ### Fixed
 
 - Corrected glucan/exopolysaccharide fragment assembly so DP2-DP5 are defined,

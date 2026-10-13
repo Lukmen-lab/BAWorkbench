@@ -80,7 +80,8 @@ with st.sidebar:
         st.success("Workbench is shutting down. You can close this browser tab.")
         st.stop()
 
-    st.header("Project / Run")
+    st.divider()
+    st.header("Load generated results")
     run_folder_options = discover_run_folders()
     current_run_folder = str(st.session_state.run_folder).strip()
     if current_run_folder and current_run_folder not in run_folder_options:
@@ -95,13 +96,13 @@ with st.sidebar:
         on_change=_run_folder_changed,
     )
     st.text_input("Load candidates_full.tsv/csv/json", key="candidate_file", on_change=_candidate_file_changed)
-    st.text_input("Select output / curation folder", key="curation_folder")
-    run_name = st.text_input("Run name", value="workbench_run")
     reload_clicked = st.button("Reload")
     if reload_clicked:
         _reset_candidate_selection()
 
-    st.header("Generation")
+    st.divider()
+    st.header("New generation")
+    run_name = st.text_input("New run name", value="workbench_run")
     mode = st.selectbox("Generation mode", ["primary_docking", "broad_covalent", "manual_review"], index=1)
     core_label_to_key = {"7-oxo-CA": "7oxoCA", "7-oxo-CDCA": "7oxoCDCA", "CA": "CA", "CDCA": "CDCA", "DCA": "DCA", "LCA": "LCA", "UDCA": "UDCA"}
     selected_core_labels = st.multiselect("BA core selection", list(core_label_to_key), default=list(core_label_to_key))
@@ -134,6 +135,7 @@ for warning in load_warnings:
     st.warning(warning)
 
 with st.sidebar:
+    st.divider()
     st.header("Filtering")
     spec = FilterSpec(
         cores=st.multiselect("Parent BA core", column_options(df, "parent_core_abbrev")),
@@ -154,6 +156,7 @@ with st.sidebar:
         text_search=st.text_input("Text search"),
     )
 
+    st.divider()
     st.header("Visualization")
     show_2d = st.checkbox("Show 2D structure", value=True)
     show_3d = st.checkbox("Show 3D structure", value=True)
@@ -273,7 +276,9 @@ else:
         st.success(f"Curation saved to {curation_path}")
 
 with st.sidebar:
+    st.divider()
     st.header("Export")
+    st.text_input("Select output / curation folder", key="curation_folder")
     out_dir = ensure_directory(st.session_state.curation_folder)
     selected_export = df[df["candidate_id"].astype(str) == st.session_state.selected_candidate_id] if st.session_state.selected_candidate_id and not df.empty else pd.DataFrame()
     if st.button("Export visible candidates"):

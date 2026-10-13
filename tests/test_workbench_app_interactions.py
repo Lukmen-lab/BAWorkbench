@@ -35,3 +35,32 @@ def test_run_folder_control_exposes_discovered_runs():
         widget for widget in app.selectbox if widget.label == "Load existing run folder"
     )
     assert run_folder.value == "examples/example_run"
+
+
+def test_sidebar_workflow_blocks_are_separated_and_ordered():
+    app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    assert not app.exception
+
+    sidebar_items = list(app.sidebar)
+    headers = [item.value for item in app.sidebar.header]
+    assert headers == [
+        "Load generated results",
+        "New generation",
+        "Filtering",
+        "Visualization",
+        "Export",
+    ]
+    assert sum(type(item).__name__ == "Divider" for item in sidebar_items) == 5
+
+    def position(element_type, text):
+        return next(
+            index
+            for index, item in enumerate(sidebar_items)
+            if type(item).__name__ == element_type
+            and (getattr(item, "label", None) == text or getattr(item, "value", None) == text)
+        )
+
+    assert position("TextInput", "Load candidates_full.tsv/csv/json") < position("Button", "Reload")
+    assert position("Button", "Reload") < position("Header", "New generation")
+    assert position("Header", "New generation") < position("TextInput", "New run name")
+    assert position("TextInput", "New run name") < position("Selectbox", "Generation mode")
