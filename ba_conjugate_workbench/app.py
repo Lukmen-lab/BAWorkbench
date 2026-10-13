@@ -157,6 +157,9 @@ with st.sidebar:
     )
 
     st.divider()
+    export_sidebar = st.container()
+
+    st.divider()
     st.header("Visualization")
     show_2d = st.checkbox("Show 2D structure", value=True)
     show_3d = st.checkbox("Show 3D structure", value=True)
@@ -275,8 +278,7 @@ else:
         save_curation(curation_df, curation_path)
         st.success(f"Curation saved to {curation_path}")
 
-with st.sidebar:
-    st.divider()
+with export_sidebar:
     st.header("Export")
     st.text_input("Select output / curation folder", key="curation_folder")
     out_dir = ensure_directory(st.session_state.curation_folder)

@@ -13,7 +13,7 @@ All notable changes are documented here. The project follows semantic versioning
 ### Changed
 
 - Reorganized the Workbench sidebar into visibly separated loading, new
-  generation, filtering, visualization, and export sections.
+  generation, filtering, export, and visualization sections.
 
 ### Fixed
 

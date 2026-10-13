@@ -47,8 +47,8 @@ def test_sidebar_workflow_blocks_are_separated_and_ordered():
         "Load generated results",
         "New generation",
         "Filtering",
-        "Visualization",
         "Export",
+        "Visualization",
     ]
     assert sum(type(item).__name__ == "Divider" for item in sidebar_items) == 5
 
