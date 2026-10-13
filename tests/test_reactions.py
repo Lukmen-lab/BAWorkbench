@@ -55,6 +55,27 @@ def test_builtin_taurine_generates_taurolithocholic_acid():
     assert taurolca["site_validation_passed"]
 
 
+def test_tryptamine_generates_one_terminal_amine_c24_amide():
+    rows, invalid, _ = generate_candidates(
+        get_cores(["CA"]),
+        [_partner("tryptamine")],
+        GeneratorConfig(mode="primary_docking"),
+    )
+    conjugates = [
+        row
+        for row in rows
+        if row["partner_normalized_name"] == "tryptamine"
+        and row["reaction_channel"] == "C24_amide"
+    ]
+
+    assert not invalid
+    assert len(conjugates) == 1
+    assert conjugates[0]["molecular_formula"] == "C34H50N2O4"
+    assert conjugates[0]["formal_charge"] == 0
+    assert conjugates[0]["modified_position"] == "C24"
+    assert conjugates[0]["site_validation_passed"]
+
+
 def test_c24_l_phenylalanine_amide_generation_works():
     rows, _, _ = generate_candidates(get_cores(["CA"]), [_partner("phenylalanine")], GeneratorConfig(mode="primary_docking"))
     assert any(r["reaction_channel"] == "C24_amide" for r in rows)

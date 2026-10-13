@@ -114,6 +114,19 @@ def built_in_partners() -> list[Partner]:
         _p("L-histidine", "histidine", "N[C@@H](Cc1c[nH]cn1)C(=O)O", ["amine", "carboxylic_acid"], [a, ac], "amino_acid"),
         _p("L-glutamic acid", "glutamic acid", "N[C@@H](CCC(=O)O)C(=O)O", ["amine", "carboxylic_acid"], [a, ac], "amino_acid", synonyms=["L-Glutamate"], labels=["L-Glutamate", "L-Glutamic acid"]),
         _p("Histamine", "histamine", "NCCc1c[nH]cn1", ["amine"], [a], "biogenic_amine"),
+        _p(
+            "Tryptamine",
+            "tryptamine",
+            "NCCc1c[nH]c2ccccc12",
+            ["primary_amine", "indole"],
+            [a],
+            "biogenic_amine",
+            synonyms=["2-(1H-indol-3-yl)ethanamine", "3-(2-aminoethyl)-1H-indole"],
+            notes=(
+                "C24 amide formation uses the terminal primary amine. "
+                "The indole nitrogen is not the intended attachment atom."
+            ),
+        ),
         _p("GABA", "gaba", "NCCCC(=O)O", ["amine", "carboxylic_acid"], [a, ac], "amino_acid"),
         _p("Indole-3-pyruvate", "indole-3-pyruvic acid", "O=C(O)C(=O)Cc1c[nH]c2ccccc12", ["carboxylic_acid", "indole", "keto"], [ac, react], "indole_metabolite"),
         _p("Indole-3-lactate", "indole-3-lactic acid", "O=C(O)C(O)Cc1c[nH]c2ccccc12", ["carboxylic_acid", "indole", "alcohol"], [e, ac], "indole_metabolite", synonyms=["ILA"]),

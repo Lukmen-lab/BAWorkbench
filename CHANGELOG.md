@@ -4,6 +4,12 @@ All notable changes are documented here. The project follows semantic versioning
 
 ## [Unreleased]
 
+### Added
+
+- Added Tryptamine to the built-in biogenic-amine partner registry, generating
+  C24 bile-acid amides through its terminal primary amine while retaining the
+  indole nitrogen.
+
 ### Fixed
 
 - Corrected glucan/exopolysaccharide fragment assembly so DP2-DP5 are defined,

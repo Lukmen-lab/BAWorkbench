@@ -31,6 +31,14 @@ def test_taurine_is_a_builtin_reference_c24_amide_partner():
     assert taurine.plausibility_class == "reference_known"
 
 
+def test_tryptamine_is_registered_for_terminal_amine_c24_amidation():
+    tryptamine = by_norm()["tryptamine"]
+    assert tryptamine.smiles == "NCCc1c[nH]c2ccccc12"
+    assert tryptamine.allowed_reaction_channels == ["C24_amide"]
+    assert tryptamine.functional_group_tags == ["primary_amine", "indole"]
+    assert "indole nitrogen is not the intended attachment atom" in tryptamine.notes
+
+
 def test_default_partners_include_cysteine_but_not_disulfide_cystine():
     partners = by_norm()
     assert "cysteine" in partners
