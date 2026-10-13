@@ -14,6 +14,7 @@ from .validation import canonical_smiles
 CARBOXYL = Chem.MolFromSmarts("[CX3](=O)[OX2H1]")
 AMINE = Chem.MolFromSmarts("[NX3;H1,H2;!$(NC=O)]")
 ALCOHOL = Chem.MolFromSmarts("[OX2H1][#6]")
+PRIMARY_ALCOHOL = Chem.MolFromSmarts("[CH2X4][OX2H1]")
 CARBONYL = Chem.MolFromSmarts("[CX3]=[OX1]")
 
 
@@ -80,8 +81,10 @@ def _remove_atom(mol: Chem.Mol, atom_idx: int) -> tuple[Chem.Mol, dict[int, int]
     rw = Chem.RWMol(mol)
     rw.RemoveAtom(atom_idx)
     mapping = {old: old - (1 if old > atom_idx else 0) for old in range(mol.GetNumAtoms()) if old != atom_idx}
-    out = rw.GetMol()
-    return _sanitize_and_assign(out), mapping
+    # This is an intentionally incomplete reaction intermediate. Sanitizing it
+    # before the replacement bond exists can assign a persistent radical to the
+    # attachment atom (notably anomeric carbons).
+    return rw.GetMol(), mapping
 
 
 def _combine_and_bond(left: Chem.Mol, left_idx: int, right: Chem.Mol, right_idx: int, order=Chem.BondType.SINGLE) -> Chem.Mol | None:
@@ -275,6 +278,33 @@ def _anomeric_sites(sugar: Chem.Mol) -> list[tuple[int, int]]:
     return hits
 
 
+def _primary_alcohol_oxygen_sites(sugar: Chem.Mol) -> list[int]:
+    return sorted({match[1] for match in sugar.GetSubstructMatches(PRIMARY_ALCOHOL)})
+
+
+def _glycosidic_condensation(acceptor: Chem.Mol, donor: Chem.Mol) -> Chem.Mol | None:
+    """Join the donor anomeric carbon to a free acceptor primary hydroxyl."""
+    acceptor_oxygen_sites = _primary_alcohol_oxygen_sites(acceptor)
+    donor_anomeric_sites = _anomeric_sites(donor)
+    if not acceptor_oxygen_sites or not donor_anomeric_sites:
+        return None
+
+    acceptor_oxygen = acceptor_oxygen_sites[0]
+    prepared_acceptor = Chem.RWMol(acceptor)
+    oxygen = prepared_acceptor.GetAtomWithIdx(acceptor_oxygen)
+    oxygen.SetNumExplicitHs(0)
+    oxygen.SetNoImplicit(True)
+
+    donor_carbon, donor_hydroxyl = donor_anomeric_sites[0]
+    prepared_donor, donor_mapping = _remove_atom(donor, donor_hydroxyl)
+    return _combine_and_bond(
+        prepared_acceptor.GetMol(),
+        acceptor_oxygen,
+        prepared_donor,
+        donor_mapping[donor_carbon],
+    )
+
+
 def glycosides(core: BileAcidCore, partner: Partner, requested_position: str | None = None) -> list[ReactionProduct]:
     if "BA_O_glycoside" not in partner.allowed_reaction_channels or partner.mol is None:
         return []
@@ -293,17 +323,19 @@ def glucan_fragment_products(core: BileAcidCore, max_dp: int) -> list[ReactionPr
     products = []
     glucose = Chem.MolFromSmiles("OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O")
     assert glucose is not None
+    fragment = Chem.Mol(glucose)
     for dp in range(1, max_dp + 1):
-        # Defined oligomer fragment model: glucose units connected by simple alpha-like O bridges.
-        fragment = glucose
-        for _ in range(2, dp + 1):
-            fragment = _combine_and_bond(fragment, _alcohol_sites(fragment)[0], glucose, _anomeric_sites(glucose)[0][0]) or fragment
         pseudo_partner = Partner("glucan fragment", "glucan_fragment", smiles=canonical_smiles(fragment), allowed_reaction_channels=["BA_O_glycoside"])
         for product in glycosides(core, pseudo_partner):
             product.candidate_category = "BA_polymeric_fragment_model"
             product.warning_flags.extend(["polymeric_fragment_model", f"defined_degree_of_polymerization=DP{dp}", "large_flexible_warning"])
             product.generation_note = f"defined_degree_of_polymerization=DP{dp}"
             products.append(product)
+        if dp < max_dp:
+            next_fragment = _glycosidic_condensation(fragment, glucose)
+            if next_fragment is None:
+                break
+            fragment = next_fragment
     return products
 
 

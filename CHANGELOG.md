@@ -2,6 +2,27 @@
 
 All notable changes are documented here. The project follows semantic versioning.
 
+## [Unreleased]
+
+### Fixed
+
+- Corrected glucan/exopolysaccharide fragment assembly so DP2-DP5 are defined,
+  distinct linear (1->6)-linked glucose oligomers instead of failed valence-five
+  bond attempts that silently fell back to DP1.
+- Deferred RDKit sanitization until covalent products are complete, preventing
+  transient leaving-group intermediates from introducing persistent radicals
+  and hydrogen-deficient formulas.
+- Replaced deprecated Streamlit `components.html` structure embeds with
+  `st.iframe`.
+- Added regression coverage for DP1-DP5 structure identity and molecular
+  formulas.
+
+### Regeneration note
+
+Candidate exports produced by v0.1.0 should be regenerated when they include
+glucan/exopolysaccharide fragments or glycosidic products. Corrected structures,
+formulas, masses, and structure-derived candidate identifiers may differ.
+
 ## [0.1.0] - 2026-10-05
 
 Initial public alpha release.

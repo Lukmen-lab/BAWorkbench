@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 
 from ba_conjugate_generator.cores import CORE_REGISTRY
 
@@ -235,7 +234,7 @@ else:
             for warning_text in warnings:
                 st.warning(warning_text)
             if svg:
-                components.html(svg, height=440, scrolling=True)
+                st.iframe(svg, height=440)
                 st.download_button("Download 2D SVG", svg, file_name=f"{selected_row['candidate_id']}.svg", mime="image/svg+xml")
     with right:
         st.markdown("**Interactive 3D Structure**")
@@ -249,7 +248,7 @@ else:
             else:
                 for msg in result.status_messages:
                     st.info(msg)
-                components.html(molblock_to_html(result.mol_block, selected_row, label_mode=label_mode), height=560)
+                st.iframe(molblock_to_html(result.mol_block, selected_row, label_mode=label_mode), height=560)
                 st.caption("Mouse controls: left drag rotates, right drag translates/pans, mouse wheel zooms.")
         elif show_3d:
             st.info("Click Generate 3D conformer to create or load a cached conformer.")

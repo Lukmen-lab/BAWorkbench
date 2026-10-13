@@ -1,8 +1,11 @@
+from rdkit import Chem
+from rdkit.Chem import rdMolDescriptors
+
 from ba_conjugate_generator.config import GeneratorConfig
 from ba_conjugate_generator.cores import get_cores
 from ba_conjugate_generator.generator import generate_candidates
 from ba_conjugate_generator.partners import built_in_partners
-from ba_conjugate_generator.reactions import _alcohol_sites
+from ba_conjugate_generator.reactions import _alcohol_sites, glucan_fragment_products
 
 
 def _partner(name):
@@ -98,6 +101,21 @@ def test_disaccharides_and_glucan_fragments_in_broad_mode():
     assert any(r["partner_normalized_name"] == "maltose" for r in rows)
     assert any(r["partner_normalized_name"] == "sucrose" for r in rows)
     assert any("defined_degree_of_polymerization=DP3" in r["warning_flags"] for r in rows)
+
+
+def test_glucan_fragment_dp_labels_match_distinct_condensed_structures():
+    products = glucan_fragment_products(get_cores(["CA"])[0], 5)
+    assert len(products) == 15
+    c3_products = [product for product in products if product.modified_position == "C3"]
+    by_dp = {
+        next(flag for flag in product.warning_flags if flag.startswith("defined_degree_of_polymerization=")): product
+        for product in c3_products
+    }
+
+    assert set(by_dp) == {f"defined_degree_of_polymerization=DP{dp}" for dp in range(1, 6)}
+    assert len({Chem.MolToSmiles(product.mol, isomericSmiles=True) for product in c3_products}) == 5
+    formulas = [rdMolDescriptors.CalcMolFormula(by_dp[f"defined_degree_of_polymerization=DP{dp}"].mol) for dp in range(1, 6)]
+    assert formulas == ["C30H50O10", "C36H60O15", "C42H70O20", "C48H80O25", "C54H90O30"]
 
 
 def test_reactive_candidates_are_flagged():
