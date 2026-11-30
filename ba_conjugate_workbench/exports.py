@@ -16,6 +16,10 @@ def export_table(df: pd.DataFrame, path: str | Path) -> Path:
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     sep = "," if out.suffix.lower() == ".csv" else "\t"
+    if "generation_provenance" in df:
+        df = df.assign(generation_provenance=df["generation_provenance"].map(
+            lambda value: json.dumps(value, ensure_ascii=False) if isinstance(value, (list, dict)) else value
+        ))
     df.to_csv(out, sep=sep, index=False)
     return out
 

@@ -14,7 +14,7 @@ def molblock_to_html(mol_block: str, row: dict, label_mode: str = "Off", height:
     3Dmol.js provides left-drag rotation, right-drag translation/pan, and
     wheel zoom in the browser.
     """
-    safe_block = mol_block.replace("\\", "\\\\").replace("`", "\\`")
+    safe_block = json.dumps(mol_block).replace("<", "\\u003c")
     spec = infer_highlights(row)
     label_script = ""
     if label_mode == "Element only":
@@ -43,11 +43,15 @@ viewer.getModel().selectedAtoms({{}}).forEach(function(atom) {{
     core_atoms = ",".join(str(i) for i in spec.core_atoms[:200])
     return f"""
 <div id="ba_viewer" style="width: 100%; height: {height}px; position: relative;"></div>
-<script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"
+ integrity="sha384-OsczYbldvrHgslr9fFp/i4GiLSeuw9l+QIlv99ITw8soOwXcoGeflFMLg+CU/X1d" crossorigin="anonymous"></script>
 <script>
 const element = document.getElementById("ba_viewer");
+if (!window.$3Dmol) {{
+  element.textContent = "The interactive viewer could not load. You can export this conformer as SDF.";
+}} else {{
 const viewer = $3Dmol.createViewer(element, {{backgroundColor: "white"}});
-viewer.addModel(`{safe_block}`, "sdf");
+viewer.addModel({safe_block}, "sdf");
 viewer.setStyle({{}}, {{stick: {{radius: 0.16, colorscheme: "Jmol"}}}});
 if ("{core_atoms}".length) {{
   viewer.setStyle({{index: [{core_atoms}]}}, {{stick: {{radius: 0.18, color: "#4f7fd8"}}}});
@@ -61,6 +65,7 @@ if ("{site_atoms}".length) {{
 {label_script}
 viewer.zoomTo();
 viewer.render();
+}}
 </script>
 """
 

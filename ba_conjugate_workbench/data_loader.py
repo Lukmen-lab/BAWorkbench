@@ -58,6 +58,8 @@ def load_candidate_file(path: str | Path) -> LoadResult:
         df = pd.read_csv(source)
     else:
         df = pd.read_csv(source, sep="\t")
+    if df.empty and not len(df.columns) and suffix == ".json" and records == []:
+        df = pd.DataFrame(columns=["candidate_id", "isomeric_smiles", "canonical_smiles"])
     df, warnings = _normalize_candidate_frame(df)
     return LoadResult(df, source, warnings)
 
@@ -67,6 +69,8 @@ def load_run_folder(path: str | Path) -> LoadResult:
     source = first_existing([folder / name for name in CANDIDATE_FILENAMES])
     if source is None:
         raise FileNotFoundError(f"No candidates_full.tsv/csv/json found in {folder}")
+    if (folder / "reaction_outcomes.json").is_file() and (folder / "candidates_metadata.json").is_file():
+        source = folder / "candidates_metadata.json"
     return load_candidate_file(source)
 
 

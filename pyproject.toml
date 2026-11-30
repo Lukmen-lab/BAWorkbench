@@ -1,19 +1,19 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "baworkbench"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "RDKit and Streamlit workbench for generating and reviewing bile-acid conjugate candidates."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{name = "Lukmen Lab"}]
 keywords = ["bile acids", "cheminformatics", "RDKit", "docking", "mass spectrometry"]
 classifiers = [
   "Development Status :: 3 - Alpha",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
@@ -25,7 +25,7 @@ dependencies = [
   "PyYAML>=6.0,<7",
   "pandas>=2.0,<4",
   "numpy>=1.24,<3",
-  "streamlit>=1.35,<2",
+  "streamlit>=1.58,<2",
   "py3Dmol>=2.0,<3",
   "openpyxl>=3.1,<4",
   "pyarrow>=15,<25",
@@ -49,3 +49,6 @@ testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
 include = ["ba_conjugate_generator*", "ba_conjugate_workbench*"]
+
+[tool.setuptools.package-data]
+ba_conjugate_workbench = ["example_candidates.csv"]

@@ -4,7 +4,7 @@
 [![Tests](https://github.com/Lukmen-lab/BAWorkbench/actions/workflows/tests.yml/badge.svg)](https://github.com/Lukmen-lab/BAWorkbench/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**BAWorkbench v0.1** is an open-source Python/RDKit and Streamlit application for generating, inspecting, curating, and exporting chemically defined bile-acid conjugate candidates. It is intended for hypothesis generation before molecular docking and LC-MS/MS follow-up. It does not perform docking and does not establish that a generated molecule exists biologically.
+**BAWorkbench** is an open-source Python/RDKit and Streamlit application for generating, inspecting, curating, and exporting chemically defined bile-acid conjugate candidates. It is intended for hypothesis generation before molecular docking and LC-MS/MS follow-up. It does not perform docking and does not establish that a generated molecule exists biologically.
 
 **Use at your own risk. Lukmen Lab and the contributors do not assume any responsibility or liability for generated structures, chemical interpretations, docking results, experimental decisions, data loss, or any direct or indirect consequences of using this software. Users are solely responsible for validating structures and results before research, publication, or other use.** Read [DISCLAIMER.md](DISCLAIMER.md).
 
@@ -16,6 +16,8 @@
 - Exports isomeric/canonical SMILES, formulae, exact masses, common adduct m/z values, reaction and attachment metadata, and docking-readiness flags.
 - Provides an interactive local Workbench for filtering, 2D/3D review, curation, and export.
 - Validates named BA modification sites using persistent atom maps.
+- Registers custom cores and modifiers from SMILES or MOL blocks in a local, versioned library.
+- Discovers site combinations, lets users approve specific modifications, and records atom correspondence and generation provenance.
 
 ## Scientific scope and cautions
 
@@ -69,11 +71,13 @@ python -m pip install -e ".[test]"
 baworkbench
 ```
 
+For building and installing the preview wheel, see [Windows build and installation](docs/build.md).
+
 The app opens locally in a browser, normally at `http://localhost:8501`. Use **Terminate Workbench** at the top of the sidebar to stop its Streamlit server cleanly.
 
 ## Quick start
 
-The Workbench initially loads the small versioned run under `examples/example_run`. Generate a complete default library from the sidebar, or use the command line:
+The Workbench initially loads a small bundled sample. A historical example run is available under `examples/example_run`. Choose **Generation → Predefined batch generation** to generate the default library, or use the command line:
 
 ```bash
 ba-conjugate-generator generate \
@@ -136,13 +140,14 @@ Runtime `outputs/` and `cache/` directories are intentionally excluded from Git.
 
 ## Workbench workflow
 
-1. Select an existing run or configure and generate a new one.
-2. Filter by BA core, category, partner, reaction channel, site, mass, docking status, or warning flags.
-3. Select a row to inspect metadata and highlighted 2D/3D structures.
-4. Assign a curation status and notes.
-5. Export visible, selected, docking-ready, or manually reviewed candidates.
+1. Open **Generation**. Choose a predefined or user-defined core and modifier, or paste new structures. Validate, inspect, and optionally register each molecule.
+2. Leave atom selections empty to discover all supported combinations, or select numbered atoms or functional groups to narrow the list. Approve individual rows and choose a new output folder.
+3. In **Inspection**, load an existing run or inspect the generated candidates. Review 2D structures and provenance, build a 3D conformer, and curate candidates.
+4. In **Export**, select a scope and write tables, metadata, docking SMILES, SDF, or Boltz ligand YAML.
 
-Curation is stored separately and does not modify the source candidate table.
+Use **Settings** to edit local paths and preferences. The user library and settings persist across restarts. See the [Workbench guide](docs/workbench.md), [example workflow](examples/targeted_workflow.md), and [storage guide](docs/storage.md).
+
+The targeted workflow supports six neutral connectivity templates, including amide and ester formation in both reactant orientations, sulfate esters, and phosphate esters. The original predefined batch workflow retains its existing chemistry. The in-app graphical drawing editor and a standalone executable are open release items. See the [license audit](LICENSE_AUDIT.md) and [development report](docs/development-report.md).
 
 ## Reproducibility and tests
 

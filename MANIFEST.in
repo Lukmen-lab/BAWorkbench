@@ -1,5 +1,9 @@
 include LICENSE README.md CHANGELOG.md CITATION.cff LIMITATIONS.md DISCLAIMER.md
-include environment.yml requirements.txt
+include environment.yml requirements.txt LICENSE_AUDIT.md THIRD_PARTY_NOTICES.md
+recursive-include release *.json *.lock
+include tools/dependency_inventory.py
+include examples/targeted_workflow.md examples/targeted_templates.yaml
 recursive-include data *.yaml
-recursive-include docs *.md
+include docs/extending.md docs/iteration-plan.md docs/workbench.md docs/storage.md
+include docs/reaction-templates.md docs/development-report.md docs/build.md
 recursive-include examples/example_run *.csv *.json *.tsv *.yaml

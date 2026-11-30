@@ -24,7 +24,7 @@ def atom_label(atom: Chem.Atom, mode: str, conventional: str | None = None) -> s
     return ""
 
 
-def depiction_svg(row: dict, label_mode: str = "Off", width: int = 700, height: int = 420) -> tuple[str | None, list[str]]:
+def depiction_svg(row: dict, label_mode: str = "Off", width: int = 700, height: int = 420, *, show_core=True, show_partner=True, show_bond=True, show_site=True) -> tuple[str | None, list[str]]:
     mol = mol_from_candidate(row)
     if mol is None:
         return None, ["Invalid or missing SMILES; 2D depiction unavailable."]
@@ -40,6 +40,10 @@ def depiction_svg(row: dict, label_mode: str = "Off", width: int = 700, height: 
     drawer = Draw.MolDraw2DSVG(width, height)
     options = drawer.drawOptions()
     options.padding = 0.08
+    spec.core_atoms = spec.core_atoms if show_core else []
+    spec.partner_atoms = spec.partner_atoms if show_partner else []
+    spec.site_atoms = spec.site_atoms if show_site else []
+    spec.new_bonds = spec.new_bonds if show_bond else []
     highlight_atoms = sorted(set(spec.core_atoms + spec.partner_atoms + spec.site_atoms))
     atom_colours = {idx: (0.35, 0.55, 0.95) for idx in spec.core_atoms}
     atom_colours.update({idx: (0.95, 0.60, 0.20) for idx in spec.partner_atoms})

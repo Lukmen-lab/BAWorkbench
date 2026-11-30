@@ -91,3 +91,7 @@ python -m pip wheel . --no-deps --no-build-isolation --wheel-dir .release-check
 ```
 
 Include the exact input structures, sources, assumptions, expected reaction channel, and a short explanation of how the new tests demonstrate correctness.
+
+## Targeted generation and local libraries
+
+Use the [reaction template guide](reaction-templates.md) for declarative, site-approved chemistry and the [storage guide](storage.md) for records, revisioning, and editor integration.

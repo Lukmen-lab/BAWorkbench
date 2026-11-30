@@ -4,6 +4,15 @@ All notable changes are documented here. The project follows semantic versioning
 
 ## [Unreleased]
 
+### Extensible Workbench development preview
+
+- Added fixed Generation, Inspection, and Export navigation, persistent settings, and configurable panel sizes.
+- Added local SQLite molecular libraries, SMILES and MOL registration, immutable revisions, backups, and confirmed deletion.
+- Added numbered 2D atom selection, automatic and constrained discovery, six exact-site reaction templates, explicit approvals, and background targeted generation.
+- Preserved deduplicated reaction pathways, atom correspondence, and validation results in the selected-generation exports.
+- Added a Boltz ligand YAML export and corrected SMILES escaping in YAML. Made a small example available from installed wheels.
+- Assessed three graphical editors. Point-and-click integration remains pending redistribution and scientific verification.
+
 ### Added
 
 - Added Tryptamine to the built-in biogenic-amine partner registry, generating

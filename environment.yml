@@ -6,7 +6,7 @@ dependencies:
   - rdkit>=2023.9
   - pandas>=2.0
   - numpy>=1.24
-  - streamlit>=1.35
+  - streamlit>=1.58,<2
   - py3dmol>=2.0
   - pyyaml>=6.0
   - openpyxl>=3.1

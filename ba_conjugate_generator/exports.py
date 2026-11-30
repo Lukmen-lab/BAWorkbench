@@ -5,6 +5,9 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
+import re
+
+import yaml
 
 from .grouping import duplicate_summary
 
@@ -34,11 +37,17 @@ def _write_table(path: Path, rows: list[dict], delimiter: str = "\t", fieldnames
         writer.writerows(rows)
 
 
-def export_outputs(output: str | Path, candidates: list[dict], invalid: list[dict], excluded: list[dict]) -> None:
+def export_outputs(output: str | Path, candidates: list[dict], invalid: list[dict], excluded: list[dict], *, boltz_limit: int | None = 1000, extra_fields: tuple[str, ...] = ()) -> None:
     out = Path(output)
     out.mkdir(parents=True, exist_ok=True)
-    _write_table(out / "candidates_full.tsv", candidates, "\t")
-    _write_table(out / "candidates_full.csv", candidates, ",")
+    tabular = [
+        {**row, **{field: json.dumps(row[field], ensure_ascii=False)
+                   for field in extra_fields if isinstance(row.get(field), (dict, list))}}
+        for row in candidates
+    ] if extra_fields else candidates
+    fields = [*FIELDNAMES, *extra_fields]
+    _write_table(out / "candidates_full.tsv", tabular, "\t", fields)
+    _write_table(out / "candidates_full.csv", tabular, ",", fields)
     (out / "candidates_metadata.json").write_text(json.dumps(candidates, indent=2), encoding="utf-8")
     _write_table(out / "smiles_for_docking.tsv", candidates, "\t", ["candidate_id", "isomeric_smiles", "candidate_name"])
     manual = [row for row in candidates if str(row.get("manual_review_required", "")).strip().lower() in {"true", "1", "yes"}]
@@ -58,8 +67,27 @@ def export_outputs(output: str | Path, candidates: list[dict], invalid: list[dic
         summary["categories"][row["candidate_category"]] = summary["categories"].get(row["candidate_category"], 0) + 1
         summary["reaction_channels"][row["reaction_channel"]] = summary["reaction_channels"].get(row["reaction_channel"], 0) + 1
     (out / "generation_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    lig = out / "boltz_ligands"
-    lig.mkdir(exist_ok=True)
-    for row in candidates[:1000]:
-        text = f"ligand:\n  id: {row['candidate_id']}\n  smiles: \"{row['isomeric_smiles']}\"\n  name: \"{row['candidate_name']}\"\n"
-        (lig / f"{row['candidate_id']}.yaml").write_text(text, encoding="utf-8")
+    export_boltz_ligands(candidates[:boltz_limit], out / "boltz_ligands")
+
+
+def export_boltz_ligands(candidates: list[dict], output: str | Path, *, overwrite: bool = True) -> int:
+    """Write the established per-ligand YAML handoff schema with escaped SMILES."""
+    targets = []
+    for row in candidates:
+        identifier = str(row["candidate_id"])
+        smiles = row.get("isomeric_smiles") or row.get("canonical_smiles")
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", identifier):
+            raise ValueError(f"Invalid candidate identifier for Boltz ligand export: {identifier!r}")
+        if not smiles:
+            raise ValueError(f"Candidate {identifier} has no SMILES.")
+        targets.append((identifier, str(smiles), str(row.get("candidate_name") or identifier)))
+    out = Path(output)
+    out.mkdir(parents=True, exist_ok=True)
+    if not overwrite and any((out / f"{identifier}.yaml").exists() for identifier, _, _ in targets):
+        raise FileExistsError(f"One or more ligand files already exist in {out}. Choose a new directory.")
+    for identifier, smiles, name in targets:
+        path = out / f"{identifier}.yaml"
+        with path.open("w" if overwrite else "x", encoding="utf-8") as stream:
+            yaml.safe_dump({"ligand": {"id": identifier, "smiles": smiles, "name": name}},
+                           stream, allow_unicode=True, sort_keys=False)
+    return len(targets)

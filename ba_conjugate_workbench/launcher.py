@@ -15,6 +15,8 @@ def main() -> None:
         "streamlit",
         "run",
         str(app),
+        "--server.address",
+        "127.0.0.1",
         "--browser.gatherUsageStats",
         "false",
     ]

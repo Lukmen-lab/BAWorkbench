@@ -1,0 +1,682 @@
+{
+  "environment": {
+    "python": "3.11.15",
+    "platform": "Windows",
+    "architecture": "AMD64",
+    "sqlite": "3.53.2"
+  },
+  "dependencies": [
+    {
+      "name": "altair",
+      "version": "6.2.1",
+      "scope": "runtime",
+      "declared_license": "BSD License",
+      "source": "https://github.com/vega/altair",
+      "wheel_license_files": [
+        "altair-6.2.1.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "anyio",
+      "version": "4.13.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/agronholm/anyio",
+      "wheel_license_files": [
+        "anyio-4.13.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/python-attrs/attrs",
+      "wheel_license_files": [
+        "attrs-26.1.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "blinker",
+      "version": "1.9.0",
+      "scope": "runtime",
+      "declared_license": "MIT License",
+      "source": "https://github.com/pallets-eco/blinker/",
+      "wheel_license_files": [
+        "blinker-1.9.0.dist-info/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "cachetools",
+      "version": "7.1.4",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/tkem/cachetools/",
+      "wheel_license_files": [
+        "cachetools-7.1.4.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "certifi",
+      "version": "2026.5.20",
+      "scope": "runtime",
+      "declared_license": "MPL-2.0",
+      "source": "https://github.com/certifi/python-certifi",
+      "wheel_license_files": [
+        "certifi-2026.5.20.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.4.7",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/jawah/charset_normalizer",
+      "wheel_license_files": [
+        "charset_normalizer-3.4.7.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "click",
+      "version": "8.4.1",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/pallets/click/",
+      "wheel_license_files": [
+        "click-8.4.1.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "scope": "runtime, test",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/tartley/colorama",
+      "wheel_license_files": [
+        "colorama-0.4.6.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "et-xmlfile",
+      "version": "2.0.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://foss.heptapod.net/openpyxl/et_xmlfile",
+      "wheel_license_files": [
+        "et_xmlfile-2.0.0.dist-info/LICENCE.python",
+        "et_xmlfile-2.0.0.dist-info/LICENCE.rst"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "gitdb",
+      "version": "4.0.12",
+      "scope": "runtime",
+      "declared_license": "BSD License",
+      "source": "https://github.com/gitpython-developers/gitdb",
+      "wheel_license_files": [
+        "gitdb-4.0.12.dist-info/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "gitpython",
+      "version": "3.1.50",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/gitpython-developers/GitPython",
+      "wheel_license_files": [
+        "gitpython-3.1.50.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/python-hyper/h11",
+      "wheel_license_files": [
+        "h11-0.16.0.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "httptools",
+      "version": "0.8.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/MagicStack/httptools",
+      "wheel_license_files": [
+        "httptools-0.8.0.dist-info/licenses/LICENSE",
+        "httptools-0.8.0.dist-info/licenses/vendor/http-parser/LICENSE-MIT",
+        "httptools-0.8.0.dist-info/licenses/vendor/llhttp/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "idna",
+      "version": "3.18",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/kjd/idna",
+      "wheel_license_files": [
+        "idna-3.18.dist-info/licenses/LICENSE.md"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.0",
+      "scope": "test",
+      "declared_license": "MIT",
+      "source": "https://github.com/pytest-dev/iniconfig",
+      "wheel_license_files": [
+        "iniconfig-2.3.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "itsdangerous",
+      "version": "2.2.0",
+      "scope": "runtime",
+      "declared_license": "BSD License",
+      "source": "https://github.com/pallets/itsdangerous/",
+      "wheel_license_files": [
+        "itsdangerous-2.2.0.dist-info/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "scope": "runtime",
+      "declared_license": "BSD License",
+      "source": "https://github.com/pallets/jinja/",
+      "wheel_license_files": [
+        "jinja2-3.1.6.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/python-jsonschema/jsonschema",
+      "wheel_license_files": [
+        "jsonschema-4.26.0.dist-info/licenses/COPYING"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/python-jsonschema/jsonschema-specifications",
+      "wheel_license_files": [
+        "jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.3",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/pallets/markupsafe/",
+      "wheel_license_files": [
+        "markupsafe-3.0.3.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "narwhals",
+      "version": "2.22.1",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/narwhals-dev/narwhals",
+      "wheel_license_files": [
+        "narwhals-2.22.1.dist-info/licenses/LICENSE.md"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "numpy",
+      "version": "2.4.6",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "source": "https://github.com/numpy/numpy",
+      "wheel_license_files": [
+        "numpy-2.4.6.dist-info/licenses/LICENSE.txt",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+        "numpy-2.4.6.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+        "numpy-2.4.6.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+        "numpy-2.4.6.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+        "numpy-2.4.6.dist-info/licenses/numpy/ma/LICENSE",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/LICENSE.md",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+        "numpy-2.4.6.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "openpyxl",
+      "version": "3.1.5",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://foss.heptapod.net/openpyxl/openpyxl",
+      "wheel_license_files": [
+        "openpyxl-3.1.5.dist-info/LICENCE.rst"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "packaging",
+      "version": "26.2",
+      "scope": "runtime, test, build",
+      "declared_license": "Apache-2.0 OR BSD-2-Clause",
+      "source": "https://github.com/pypa/packaging",
+      "wheel_license_files": [
+        "packaging-26.2.dist-info/licenses/LICENSE",
+        "packaging-26.2.dist-info/licenses/LICENSE.APACHE",
+        "packaging-26.2.dist-info/licenses/LICENSE.BSD"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pandas",
+      "version": "3.0.3",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/pandas-dev/pandas",
+      "wheel_license_files": [
+        "pandas-3.0.3.dist-info/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pillow",
+      "version": "12.2.0",
+      "scope": "runtime",
+      "declared_license": "MIT-CMU",
+      "source": "https://github.com/python-pillow/Pillow",
+      "wheel_license_files": [
+        "pillow-12.2.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pip",
+      "version": "26.1.2",
+      "scope": "build",
+      "declared_license": "MIT",
+      "source": "https://github.com/pypa/pip",
+      "wheel_license_files": [
+        "pip-26.1.2.dist-info/licenses/LICENSE.txt",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/certifi/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/distro/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/msgpack/COPYING",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/packaging/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/pygments/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/requests/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/rich/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/tomli/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/truststore/LICENSE",
+        "pip-26.1.2.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "scope": "test",
+      "declared_license": "MIT",
+      "source": "https://pypi.org/project/pluggy/1.6.0/",
+      "wheel_license_files": [
+        "pluggy-1.6.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "protobuf",
+      "version": "7.35.0",
+      "scope": "runtime",
+      "declared_license": "3-Clause BSD License",
+      "source": "https://pypi.org/project/protobuf/7.35.0/",
+      "wheel_license_files": [
+        "protobuf-7.35.0.dist-info/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "py3dmol",
+      "version": "2.5.5",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/3dmol/3Dmol.js",
+      "wheel_license_files": [
+        "py3dmol-2.5.5.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pyarrow",
+      "version": "24.0.0",
+      "scope": "runtime",
+      "declared_license": "Apache-2.0",
+      "source": "https://github.com/apache/arrow",
+      "wheel_license_files": [
+        "pyarrow-24.0.0.dist-info/licenses/LICENSE.txt",
+        "pyarrow-24.0.0.dist-info/licenses/NOTICE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pydeck",
+      "version": "0.9.2",
+      "scope": "runtime",
+      "declared_license": "Apache License 2.0",
+      "source": "https://github.com/visgl/deck.gl/tree/master/bindings/pydeck",
+      "wheel_license_files": [
+        "pydeck-0.9.2.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pygments",
+      "version": "2.20.0",
+      "scope": "test",
+      "declared_license": "BSD-2-Clause",
+      "source": "https://github.com/pygments/pygments",
+      "wheel_license_files": [
+        "pygments-2.20.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pytest",
+      "version": "9.0.3",
+      "scope": "test",
+      "declared_license": "MIT",
+      "source": "https://github.com/pytest-dev/pytest",
+      "wheel_license_files": [
+        "pytest-9.0.3.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0",
+      "scope": "runtime",
+      "declared_license": "Apache-2.0 OR BSD-3-Clause",
+      "source": "https://github.com/dateutil/dateutil",
+      "wheel_license_files": [
+        "python_dateutil-2.9.0.post0.dist-info/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.32",
+      "scope": "runtime",
+      "declared_license": "Apache-2.0",
+      "source": "https://github.com/Kludex/python-multipart",
+      "wheel_license_files": [
+        "python_multipart-0.0.32.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.3",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/yaml/pyyaml",
+      "wheel_license_files": [
+        "pyyaml-6.0.3.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "rdkit",
+      "version": "2026.3.2",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/kuelumbus/rdkit-pypi",
+      "wheel_license_files": [
+        "rdkit-2026.3.2.dist-info/LICENSE.md"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/python-jsonschema/referencing",
+      "wheel_license_files": [
+        "referencing-0.37.0.dist-info/licenses/COPYING"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "scope": "runtime",
+      "declared_license": "Apache-2.0",
+      "source": "https://github.com/psf/requests",
+      "wheel_license_files": [
+        "requests-2.34.2.dist-info/licenses/LICENSE",
+        "requests-2.34.2.dist-info/licenses/NOTICE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.5.1",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/crate-py/rpds",
+      "wheel_license_files": [
+        "rpds_py-2026.5.1.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "setuptools",
+      "version": "82.0.1",
+      "scope": "build",
+      "declared_license": "MIT",
+      "source": "https://github.com/pypa/setuptools",
+      "wheel_license_files": [
+        "setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE",
+        "setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE",
+        "setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE",
+        "setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE.APACHE",
+        "setuptools/_vendor/packaging-26.0.dist-info/licenses/LICENSE.BSD",
+        "setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt",
+        "setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/benjaminp/six",
+      "wheel_license_files": [
+        "six-1.17.0.dist-info/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "smmap",
+      "version": "5.0.3",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/gitpython-developers/smmap",
+      "wheel_license_files": [
+        "smmap-5.0.3.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "starlette",
+      "version": "1.2.1",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/Kludex/starlette",
+      "wheel_license_files": [
+        "starlette-1.2.1.dist-info/licenses/LICENSE.md"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "streamlit",
+      "version": "1.58.0",
+      "scope": "runtime",
+      "declared_license": "Apache-2.0",
+      "source": "https://github.com/streamlit/streamlit",
+      "wheel_license_files": [],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "tenacity",
+      "version": "9.1.4",
+      "scope": "runtime",
+      "declared_license": "Apache 2.0",
+      "source": "https://github.com/jd/tenacity",
+      "wheel_license_files": [
+        "tenacity-9.1.4.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "toml",
+      "version": "0.10.2",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/uiri/toml",
+      "wheel_license_files": [
+        "toml-0.10.2.dist-info/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.15.0",
+      "scope": "runtime",
+      "declared_license": "PSF-2.0",
+      "source": "https://github.com/python/typing_extensions",
+      "wheel_license_files": [
+        "typing_extensions-4.15.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.2",
+      "scope": "runtime",
+      "declared_license": "Apache-2.0",
+      "source": "https://github.com/python/tzdata",
+      "wheel_license_files": [
+        "tzdata-2026.2.dist-info/licenses/LICENSE",
+        "tzdata-2026.2.dist-info/licenses/licenses/LICENSE_APACHE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "urllib3",
+      "version": "2.7.0",
+      "scope": "runtime",
+      "declared_license": "MIT",
+      "source": "https://github.com/urllib3/urllib3",
+      "wheel_license_files": [
+        "urllib3-2.7.0.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.49.0",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/Kludex/uvicorn",
+      "wheel_license_files": [
+        "uvicorn-0.49.0.dist-info/licenses/LICENSE.md"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "watchdog",
+      "version": "6.0.0",
+      "scope": "runtime",
+      "declared_license": "Apache-2.0",
+      "source": "https://github.com/gorakhargosh/watchdog/",
+      "wheel_license_files": [
+        "watchdog-6.0.0.dist-info/COPYING",
+        "watchdog-6.0.0.dist-info/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "websockets",
+      "version": "16.0",
+      "scope": "runtime",
+      "declared_license": "BSD-3-Clause",
+      "source": "https://github.com/python-websockets/websockets",
+      "wheel_license_files": [
+        "websockets-16.0.dist-info/licenses/LICENSE"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    },
+    {
+      "name": "wheel",
+      "version": "0.47.0",
+      "scope": "build",
+      "declared_license": "MIT",
+      "source": "https://github.com/pypa/wheel",
+      "wheel_license_files": [
+        "wheel-0.47.0.dist-info/licenses/LICENSE.txt"
+      ],
+      "distribution": "Installed separately. Not embedded in the BAWorkbench wheel."
+    }
+  ]
+}
