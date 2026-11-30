@@ -6,6 +6,7 @@ All notable changes are documented here. The project follows semantic versioning
 
 ### Extensible Workbench development preview
 
+- Fixed the Windows launcher to find the existing Miniforge environment and run the source checkout directly.
 - Added fixed Generation, Inspection, and Export navigation, persistent settings, and configurable panel sizes.
 - Added local SQLite molecular libraries, SMILES and MOL registration, immutable revisions, backups, and confirmed deletion.
 - Added numbered 2D atom selection, automatic and constrained discovery, six exact-site reaction templates, explicit approvals, and background targeted generation.

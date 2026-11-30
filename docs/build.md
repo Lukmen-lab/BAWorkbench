@@ -1,6 +1,6 @@
 # Windows build and installation
 
-Use Windows 10/11 x64 with a supported browser, Python 3.11, and the runtime packages in pyproject.toml. Source development can use setup_env.bat followed by run_workbench.bat. This launches the current Python distribution through conda or mamba.
+Use Windows 10/11 x64 with a supported browser, Python 3.11, and the runtime packages in pyproject.toml. From the BAWorkbench repository directory, run setup_env.bat once and then run_workbench.bat. The launcher locates the existing environment and starts the checkout that contains the launcher. Run it from PowerShell to keep startup messages visible.
 
 For a wheel build from an existing build environment, install setuptools 77 or later and wheel. From the repository root run the following. Use a short working path on Windows if the interpreter or build tools hit legacy path-length limits.
 
