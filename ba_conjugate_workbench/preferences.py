@@ -13,7 +13,8 @@ from .path_picker import path_picker
 
 
 LOAD_WORKSPACE = "Load conjugations from previous run"
-WORKSPACES = ("Generation", LOAD_WORKSPACE, "Inspection", "Export")
+ADD_WORKSPACE = "Add new core/modifier"
+WORKSPACES = ("Generation", ADD_WORKSPACE, LOAD_WORKSPACE, "Inspection", "Export")
 FILE_PATHS = {
     "library_path": (),
     "template_path": (".yaml", ".yml"),

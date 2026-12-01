@@ -13,11 +13,13 @@ from ba_conjugate_workbench.generation_workspace import render_generation
 from ba_conjugate_workbench.generation_jobs import show_generation_progress
 from ba_conjugate_workbench.inspection_workspace import render_inspection
 from ba_conjugate_workbench.preferences import (
-    LOAD_WORKSPACE, WORKSPACES, init_preferences, render_preferences, resolve_path, save_preferences, setting_widget,
+    ADD_WORKSPACE, LOAD_WORKSPACE, WORKSPACES, init_preferences, render_preferences, resolve_path, save_preferences,
+    setting_widget,
 )
 from ba_conjugate_workbench.path_picker import path_picker
 from ba_conjugate_workbench.process_control import schedule_workbench_shutdown
 from ba_conjugate_workbench.state import init_state
+from ba_conjugate_workbench.targeted_workspace import render_library_workspace
 
 
 def reset_selection():
@@ -177,6 +179,8 @@ def main():
         render_generation()
     else:
         st.session_state.restore_approval_widget = True
+    if workspace == ADD_WORKSPACE:
+        render_library_workspace()
     if workspace == LOAD_WORKSPACE:
         render_load_controls()
     if workspace in {"Inspection", "Export"}:

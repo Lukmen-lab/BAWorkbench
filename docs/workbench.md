@@ -1,15 +1,16 @@
 # Architecture and Workbench workflows
 
-The local [Streamlit app](../ba_conjugate_workbench/app.py) binds four workspaces to one browser session. Navigation preserves loaded candidates, current selections, inspection filters, curation drafts, and approvals while their reactants and site selections stay the same. Curation and generated run files remain available on disk. The local launcher binds to the loopback interface.
+The local [Streamlit app](../ba_conjugate_workbench/app.py) binds five workspaces to one browser session. Navigation preserves loaded candidates, current selections, inspection filters, curation drafts, and approvals while their reactants and site selections stay the same. Curation and generated run files remain available on disk. The local launcher binds to the loopback interface.
 
 | Workspace | Use |
 | --- | --- |
-| Generation | Select searchable predefined or user entries. Paste SMILES or a MOL connection table, validate it, inspect the molecular depiction, and optionally register. Select atoms and groups, preview an opportunity, and approve the individual site rows. The separate predefined batch view runs the established BA generator. |
+| Generation | Select searchable predefined or user entries, choose atoms and groups, preview an opportunity, and approve the individual site rows. The separate predefined batch view runs the established BA generator. Molecule design and library editing are kept in their own workspace. |
+| Add new core/modifier | Paste SMILES or a MOL connection table, validate and inspect it, register new molecules, create revisions, duplicate predefined entries, delete user entries, and back up or import the reusable library. |
 | Load conjugations from previous run | Discover run folders or use the operating system's native browser to choose folders and candidate TSV, CSV, or JSON files anywhere on mounted storage. A successful load opens Inspection. |
 | Inspection | Sort candidates, select a row, examine formula, mass and provenance, draw an RDKit 2D depiction, and generate a computational 3D conformer. Explicitly register the selected product as a new core or modifier. |
 | Export | Filter by core, partner, chemistry, masses, review flags, curation status, or reviewer. Save curation status and notes, then choose the selected, filtered, or curated scope for export. |
 
-In Generation, click any path in **Settings** to browse local files or folders. Small reactant lists show inline checkboxes. Longer lists open in a searchable picker. The summary shows up to nine selected names with a **+N more selected** control for the rest. The 2D viewer focuses one selected molecule per role while discovery checks all selected pairs.
+In Generation, click any path in **Settings** to browse local files or folders. Small reactant lists show inline checkboxes. Longer lists open in a searchable picker. The summary shows up to nine selected names with a **+N more selected** control for the rest. The 2D viewer focuses one selected molecule per role while discovery checks all selected pairs. Use **Add new core/modifier** whenever a molecule must be created or edited.
 
 The **Predefined bile acid reactions** workflow exposes the established C24 amide and ester, O-acylation, O-glycoside, glucan fragment, sulfate, phosphate, and reactive carbonyl channels.
 

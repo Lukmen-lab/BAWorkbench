@@ -76,7 +76,7 @@ def _draft(role, library, previous=None):
     return record
 
 
-def _molecule_input(role, library, records):
+def _molecule_input(role, library, records, *, allow_editing=False):
     st.subheader(role.capitalize())
     state = st.session_state
     selection_key = f"keep_{role}_registry"
@@ -131,7 +131,7 @@ def _molecule_input(role, library, records):
             with st.expander(f"+{len(active) - 9} more selected"):
                 for record in active[9:]:
                     st.write(record.name)
-    if not active or st.checkbox(f"Paste an additional {role}", key=f"keep_paste_{role}"):
+    if allow_editing and (not active or st.checkbox(f"Paste an additional {role}", key=f"keep_paste_{role}")):
         draft = _draft(role, library)
         if draft is not None:
             active.append(draft)
@@ -144,9 +144,9 @@ def _molecule_input(role, library, records):
     current = st.selectbox(f"{role.capitalize()} in the 2D viewer", list(focused), key=focus_key,
                            format_func=lambda key: focused[key].name or f"Unsaved {role}")
     record = focused[current]
-    if record.origin == "predefined":
+    if allow_editing and record.origin == "predefined":
         render_copy(library, record)
-    elif current in by_id:
+    elif allow_editing and current in by_id:
         with st.expander("Edit user entry"):
             if st.checkbox("Review an edited SMILES revision", key=f"keep_edit_{role}_{current}"):
                 draft = _draft(role, library, record)
@@ -335,7 +335,6 @@ def render_targeted_generation():
         st.warning(f"Could not open the user library: {exc}")
         records = []
     records = sorted((*predefined_molecules(), *records), key=lambda record: (record.origin, record.name.casefold()))
-    render_library_transfer(library)
     try:
         templates = load_templates(resolve_path(state.template_path) if state.template_path else None)
     except (OSError, ValueError, yaml.YAMLError) as exc:
@@ -364,5 +363,39 @@ def render_targeted_generation():
             modifiers, modifier = _molecule_input("modifier", library, records)
             _viewer(modifier, templates)
         _opportunity_ui(cores, modifiers, templates)
+    except (ValueError, RuntimeError) as exc:
+        st.error(str(exc))
+
+
+def render_library_workspace():
+    """Render molecule registration and library maintenance apart from generation."""
+    st.header("Add new core/modifier")
+    state = st.session_state
+    if message := state.pop("library_message", None):
+        st.success(message)
+    library = user_library()
+    try:
+        user_records, warnings = library.list()
+        for warning in warnings:
+            st.warning(warning)
+    except LIBRARY_ERRORS as exc:
+        st.warning(f"Could not open the user library: {exc}")
+        user_records = []
+    records = sorted((*predefined_molecules(), *user_records), key=lambda record: (record.origin, record.name.casefold()))
+    render_library_transfer(library)
+    try:
+        templates = load_templates(resolve_path(state.template_path) if state.template_path else None)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        st.warning(f"Additional templates could not be loaded: {exc}")
+        templates = load_templates()
+    share = state.generation_core_width
+    left, right = st.columns((share, 100 - share))
+    try:
+        with left:
+            _, core = _molecule_input("core", library, records, allow_editing=True)
+            _viewer(core, templates)
+        with right:
+            _, modifier = _molecule_input("modifier", library, records, allow_editing=True)
+            _viewer(modifier, templates)
     except (ValueError, RuntimeError) as exc:
         st.error(str(exc))

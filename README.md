@@ -140,8 +140,8 @@ Runtime `outputs/` and `cache/` directories are intentionally excluded from Git.
 
 ## Workbench workflow
 
-1. Open **Generation**. Check one or more cores and modifiers or paste new structures. Use the viewer to inspect and optionally register molecules.
-2. Leave atom selections empty to discover opportunities for all selected pairs, or select numbered atoms or functional groups to narrow the list. Approve rows and choose a new output folder.
+1. Open **Add new core/modifier** to enter, validate, inspect, register, edit, import, or back up reusable molecules.
+2. Open **Generation** and check one or more existing cores and modifiers. Leave atom selections empty to discover opportunities for all selected pairs, or select numbered atoms or functional groups to narrow the list. Approve rows and choose a new output folder.
 3. To reopen results, choose **Load conjugations from previous run** and browse to a run folder or candidate file. In **Inspection**, review structures, provenance, and conformers.
 4. In **Export**, filter and curate candidates. Select the candidate scope and export tables, metadata, docking SMILES, SDF, or Boltz ligand YAML.
 

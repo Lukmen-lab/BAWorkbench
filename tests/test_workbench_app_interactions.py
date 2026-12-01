@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
-from ba_conjugate_workbench.preferences import LOAD_WORKSPACE
+from ba_conjugate_workbench.preferences import ADD_WORKSPACE, LOAD_WORKSPACE
 
 
 APP_PATH = Path(__file__).resolve().parents[1] / "ba_conjugate_workbench" / "app.py"
@@ -90,7 +90,7 @@ def test_registered_reactants_restore_and_filter_after_restart(tmp_path):
     from ba_conjugate_generator.molecular_library import MolecularLibrary
 
     first = AppTest.from_file(APP_PATH, default_timeout=60).run()
-    first.radio(key="workspace").set_value("Generation").run()
+    first.radio(key="workspace").set_value(ADD_WORKSPACE).run()
     first.text_input(key="keep_name_core").set_value("Test diol").run()
     first.text_area(key="keep_smiles_core").set_value("C[C@H](O)CO").run()
     first.button(key="save_core").click().run()
@@ -102,7 +102,8 @@ def test_registered_reactants_restore_and_filter_after_restart(tmp_path):
     saved = {item.category: item for item in MolecularLibrary(tmp_path / "molecules.sqlite3").list()[0]}
 
     second = AppTest.from_file(APP_PATH, default_timeout=60).run()
-    assert second.radio(key="workspace").value == "Generation"
+    assert second.radio(key="workspace").value == ADD_WORKSPACE
+    second.radio(key="workspace").set_value("Generation").run()
     second.checkbox(key=f"keep_choose_core_{saved['core'].molecule_id}").check().run()
     second.checkbox(key=f"keep_choose_modifier_{saved['modifier'].molecule_id}").check().run()
     assert not second.exception
@@ -115,6 +116,19 @@ def test_registered_reactants_restore_and_filter_after_restart(tmp_path):
     second.multiselect(key="keep_atom_selection_core").set_value([3]).run()
     assert second.metric[0].value == "0 / 1"
     assert not second.exception
+
+
+def test_library_design_is_separate_from_generation():
+    app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    app.radio(key="workspace").set_value(ADD_WORKSPACE).run()
+    assert [header.value for header in app.header] == [ADD_WORKSPACE]
+    assert len([widget for widget in app.text_input if widget.label == "Name"]) == 2
+    assert any(widget.label == "Isomeric SMILES" for widget in app.text_area)
+
+    app.radio(key="workspace").set_value("Generation").run()
+    assert [header.value for header in app.header] == ["Generation"]
+    assert not [widget for widget in app.text_input if widget.label == "Name"]
+    assert not [widget for widget in app.button if widget.label in {"Register molecule", "Save new revision"}]
 
 
 def test_reset_preferences_preserves_custom_library(tmp_path):

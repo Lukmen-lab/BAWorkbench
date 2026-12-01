@@ -2,8 +2,8 @@
 
 ## Select one hydroxyl on a custom scaffold
 
-1. Open Generation and enter **Stereospecified 1,2-propanediol** as a core name with SMILES C[C@H](O)CO. Name a modifier **Acetic acid** with SMILES CC(=O)O. Register either or both to reuse them after restart.
-2. The two propanediol hydroxyl sites yield separate acylation opportunities. Click O:3 in the core viewer. Verify that exactly one opportunity remains. Select the checkbox for that site combination.
+1. Open **Add new core/modifier** and enter **Stereospecified 1,2-propanediol** as a core name with SMILES C[C@H](O)CO. Name a modifier **Acetic acid** with SMILES CC(=O)O. Register either or both to reuse them after restart.
+2. Open **Generation** and select the registered molecules. The two propanediol hydroxyl sites yield separate acylation opportunities. Click O:3 in the core viewer. Verify that exactly one opportunity remains. Select the checkbox for that site combination.
 3. Choose a new output folder such as outputs/approved_diol. Click **Generate Selected Modifications**.
 4. Inspect the expected structure C[C@H](OC(=O)C)CO, with one unmodified hydroxyl. Review the pathway, formula C5H10O3 and stereo validation.
 5. Export the selected candidate as docking SMILES, metadata JSON, SDF or Boltz ligand YAML. Use **Register selected product** to make the product available in later sessions.
