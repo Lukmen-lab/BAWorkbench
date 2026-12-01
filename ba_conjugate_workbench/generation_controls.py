@@ -23,10 +23,14 @@ class WorkbenchGenerationRequest:
     include_reactive: bool = True
     include_large_flexible: bool = True
     include_manual_review: bool = True
+    enabled_channels: frozenset[str] | None = None
 
 
 def run_generation(request: WorkbenchGenerationRequest) -> dict[str, object]:
-    config = GeneratorConfig(mode=request.mode, max_saccharide_dp=request.max_saccharide_dp, allow_dp6_to_dp10=True)
+    config = GeneratorConfig(
+        mode=request.mode, max_saccharide_dp=request.max_saccharide_dp, allow_dp6_to_dp10=True,
+        enabled_channels=request.enabled_channels,
+    )
     cores = get_cores(request.cores)
     partners = load_partners(request.partners_path)
     if not request.include_reactive:

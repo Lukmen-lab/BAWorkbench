@@ -17,4 +17,4 @@
 
 ## Generate a conventional bile acid batch
 
-Open **Generation → Predefined batch generation**. Choose CA and LCA, primary docking mode, and a fresh output folder. Inspect the unmodified reference molecules and Taurine C24 amides. The original mapped bile acid numbering and CLI workflow are also available.
+Open **Generation → Predefined bile acid reactions**. Choose CA and LCA, primary docking mode, and a fresh output folder. Inspect the unmodified reference molecules and Taurine C24 amides. The original mapped bile acid numbering and CLI workflow are also available.

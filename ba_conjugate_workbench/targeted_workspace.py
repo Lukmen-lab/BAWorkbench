@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from hashlib import sha256
+from itertools import product
 
 import pandas as pd
 import streamlit as st
@@ -12,13 +13,13 @@ from rdkit import Chem
 from rdkit.Chem import rdMolDescriptors
 
 from ba_conjugate_generator.molecules import parse_mol_block, prepare_molecule, predefined_molecules
-from ba_conjugate_generator.reaction_templates import discover, load_templates, matching_sites, record_key
+from ba_conjugate_generator.reaction_templates import OPPORTUNITY_LIMIT, discover, load_templates, matching_sites, record_key
 from ba_conjugate_generator.selected_generation import generate_selected
 
 from .generation_jobs import start_generation
 from .library_ui import LIBRARY_ERRORS, render_copy, render_library_transfer, save_record, user_library
 from .molecule_viewer import render_viewer
-from .preferences import resolve_path, setting_widget
+from .preferences import path_setting, resolve_path, setting_widget
 
 
 def _draft(role, library, previous=None):
@@ -68,7 +69,7 @@ def _draft(role, library, previous=None):
                  disabled=not name.strip() or not stereo_ok):
         if save_record(library, record, allow_duplicate):
             state[f"pending_{role}_library"] = record.molecule_id
-            state[f"keep_edit_{role}"] = False
+
             if previous is None:
                 state[f"clear_{role}_draft"] = True
             st.rerun()
@@ -79,65 +80,125 @@ def _molecule_input(role, library, records):
     st.subheader(role.capitalize())
     state = st.session_state
     selection_key = f"keep_{role}_registry"
-    if pending := state.pop(f"pending_{role}_library", None):
-        state[selection_key] = pending
+    by_id = {record.molecule_id: record for record in records if record.category == role}
+    stored = state.get(selection_key, [])
+    if isinstance(stored, str):
+        stored = [stored]
+    selected = {key for key in stored if key in by_id}
+    focus_key = f"keep_{role}_focus"
+    if (pending := state.pop(f"pending_{role}_library", None)) in by_id:
+        selected.add(pending)
         state[f"keep_origin_{role}"] = "All"
+        state[f"keep_choose_{role}_{pending}"] = True
+        state[focus_key] = pending
+        state[f"keep_paste_{role}"] = False
+        state[f"keep_edit_{role}_{pending}"] = False
     if state.pop(f"clear_{role}_draft", False):
         for field in ("name", "description", "smiles", "mol", "stereo", "duplicates"):
             state.pop(f"keep_{field}_{role}", None)
         state.pop(f"draft_{role}", None)
     source = st.radio("Library origin", ["All", "Predefined", "User"], horizontal=True, key=f"keep_origin_{role}")
-    by_id = {record.molecule_id: record for record in records if record.category == role and
-             (source == "All" or record.origin == source.lower())}
-    if state.get(selection_key) not in by_id:
-        state[selection_key] = ""
-    label = lambda key: f"{by_id[key].name} · {by_id[key].origin} · {key.split(':')[-1][:14]}" if key else "Paste / edit SMILES"
-    selected = st.selectbox(f"Choose {role}", ["", *by_id], format_func=label, key=selection_key,
-                            filter_mode="fuzzy")
-    record = by_id.get(selected)
-    if record is None:
-        return _draft(role, library)
+    options = [record for record in by_id.values() if source == "All" or record.origin == source.lower()]
+
+    def render_choices(shown):
+        for record in shown:
+            record_id = record.molecule_id
+            key = f"keep_choose_{role}_{record_id}"
+            state.setdefault(key, record_id in selected)
+            label = f"{record.name} · {record.origin}"
+            if st.checkbox(label, key=key, help=record.description or None):
+                selected.add(record_id)
+            else:
+                selected.discard(record_id)
+
+    if len(options) < 10:
+        st.markdown(f"**Choose {role}**")
+        render_choices(options)
+    else:
+        with st.popover(f"Choose {role}", width="stretch"):
+            search = st.text_input(f"Search {role} library", key=f"keep_search_{role}").strip().casefold()
+            shown = [record for record in options if search in record.name.casefold() or search in record.molecule_id]
+            with st.container(height=320):
+                if not shown:
+                    st.info("No matching molecules.")
+                render_choices(shown)
+
+    state[selection_key] = [key for key in by_id if key in selected]
+    active = [by_id[key] for key in state[selection_key]]
+    if active:
+        st.caption(", ".join(record.name for record in active[:9]))
+        if len(active) > 9:
+            with st.expander(f"+{len(active) - 9} more selected"):
+                for record in active[9:]:
+                    st.write(record.name)
+    if not active or st.checkbox(f"Paste an additional {role}", key=f"keep_paste_{role}"):
+        draft = _draft(role, library)
+        if draft is not None:
+            active.append(draft)
+    if not active:
+        return [], None
+
+    focused = {record.molecule_id: record for record in active}
+    if state.get(focus_key) not in focused:
+        state[focus_key] = next(iter(focused))
+    current = st.selectbox(f"{role.capitalize()} in the 2D viewer", list(focused), key=focus_key,
+                           format_func=lambda key: focused[key].name or f"Unsaved {role}")
+    record = focused[current]
     if record.origin == "predefined":
         render_copy(library, record)
-        return record
-    with st.expander("Edit user entry"):
-        if st.checkbox("Review an edited SMILES revision", key=f"keep_edit_{role}"):
-            draft = _draft(role, library, record)
-            if draft is not None:
-                record = draft
-        if st.checkbox("Confirm deletion of the saved entry", key=f"keep_delete_confirm_{role}_{selected}"):
-            if st.button("Delete from library", key=f"delete_{role}"):
-                try:
-                    library.delete(by_id[selected])
-                except LIBRARY_ERRORS as exc:
-                    st.error(f"Could not delete molecule: {exc}")
-                else:
-                    st.session_state.library_message = f"Deleted {by_id[selected].name} from the active library."
-                    st.rerun()
-    return record
+    elif current in by_id:
+        with st.expander("Edit user entry"):
+            if st.checkbox("Review an edited SMILES revision", key=f"keep_edit_{role}_{current}"):
+                draft = _draft(role, library, record)
+                if draft is not None:
+                    active[active.index(record)] = draft
+                    record = draft
+            if st.checkbox("Confirm deletion of the saved entry", key=f"keep_delete_confirm_{role}_{current}"):
+                if st.button("Delete from library", key=f"delete_{role}"):
+                    try:
+                        library.delete(by_id[current])
+                    except LIBRARY_ERRORS as exc:
+                        st.error(f"Could not delete molecule: {exc}")
+                    else:
+                        state.library_message = f"Deleted {by_id[current].name} from the active library."
+                        st.rerun()
+    return active, record
 
 
-def _viewer(record, templates):
-    if record is None:
-        return frozenset()
-    role = record.category
-    state = st.session_state
-    atom_key = f"keep_atom_selection_{role}"
-    group_key = f"keep_group_selection_{role}"
-    identity = record_key(record)
-    if state.get(f"viewer_identity_{role}") != identity:
-        state[atom_key] = []
-        state[group_key] = []
-        state[f"viewer_identity_{role}"] = identity
-    mol = record.mol()
-    labels = {a.GetAtomMapNum(): f"{a.GetSymbol()}:{a.GetAtomMapNum()}" for a in mol.GetAtoms()}
-    for atom, label in record.conventional_labels.items():
-        labels[atom] += f" ({label})"
+def _groups(record, templates):
     groups = defaultdict(set)
     for template in templates:
         for site in matching_sites(record, template):
             key = f"{site.group}, atoms {', '.join(map(str, sorted(site.ids)))}"
             groups[key].update(site.ids)
+    return groups
+
+
+def _site_filter(record, templates):
+    atoms, active_groups = st.session_state.get("site_selections", {}).get(record_key(record), ((), ()))
+    groups = _groups(record, templates) if active_groups else {}
+    return frozenset(atoms).union(*(groups.get(name, ()) for name in active_groups))
+
+
+def _viewer(record, templates):
+    if record is None:
+        return
+    role = record.category
+    state = st.session_state
+    atom_key = f"keep_atom_selection_{role}"
+    group_key = f"keep_group_selection_{role}"
+    identity = record_key(record)
+    remembered = state.setdefault("site_selections", {})
+    if state.get(f"viewer_identity_{role}") != identity:
+        atoms, active_groups = remembered.get(identity, ((), ()))
+        state[atom_key] = list(atoms)
+        state[group_key] = list(active_groups)
+        state[f"viewer_identity_{role}"] = identity
+    mol = record.mol()
+    labels = {a.GetAtomMapNum(): f"{a.GetSymbol()}:{a.GetAtomMapNum()}" for a in mol.GetAtoms()}
+    for atom, label in record.conventional_labels.items():
+        labels[atom] += f" ({label})"
+    groups = _groups(record, templates)
     active_groups = state.get(group_key, [])
     state[group_key] = [label for label in active_groups if label in groups]
     highlighted = set().union(*(groups[name] for name in state[group_key]))
@@ -148,6 +209,7 @@ def _viewer(record, templates):
     if st.button("Clear site selection", key=f"clear_{role}", disabled=not selected):
         state[atom_key] = []
         state[group_key] = []
+        remembered.pop(identity, None)
         st.rerun()
 
     def pick(atom_id):
@@ -159,30 +221,38 @@ def _viewer(record, templates):
     render_viewer(record, selected, all_group_atoms, reaction_atoms, role, pick)
     atoms = st.multiselect("Selected atoms", list(labels), format_func=labels.__getitem__, key=atom_key)
     chosen = st.multiselect("Functional groups", list(groups), key=group_key)
-    return frozenset(atoms) | frozenset().union(*(groups[name] for name in chosen))
+    remembered[identity] = tuple(atoms), tuple(chosen)
 
 
-def _opportunity_ui(core, modifier, templates, left_ids, right_ids):
+def _opportunity_ui(cores, modifiers, templates):
     st.subheader("Reaction opportunities")
     st.caption("Structural compatibility with the enabled templates. Experimental feasibility requires separate evidence.")
-    if core is None or modifier is None:
-        record, selected = (core, left_ids) if core else (modifier, right_ids)
-        if record is not None:
-            potential = [template.name for template in templates if matching_sites(record, template, selected)]
-            if potential:
-                st.write("Potential channels: " + ", ".join(potential))
-            else:
-                st.info("No enabled channel matches the current structure or site selection.")
-        st.info("Supply both reactants to approve executable opportunities.")
+    filters = {record_key(record): _site_filter(record, templates) for record in (*cores, *modifiers)}
+    if not cores or not modifiers:
+        potential = [
+            template.name for template in templates
+            if any(matching_sites(record, template, filters[record_key(record)]) for record in (*cores, *modifiers))
+        ]
+        if potential:
+            st.write("Potential channels: " + ", ".join(potential))
+        elif cores or modifiers:
+            st.info("No enabled channel matches the current structures or site selections.")
+        st.info("Supply both reactant roles to approve executable opportunities.")
         st.session_state.pop("approvals_context", None)
         return
-    opportunities = discover(core, modifier, templates, left_ids, right_ids)
-    if not opportunities:
+    matches = []
+    for core, modifier in product(cores, modifiers):
+        for opportunity in discover(core, modifier, templates, filters[record_key(core)], filters[record_key(modifier)]):
+            matches.append((core, modifier, opportunity))
+            if len(matches) > OPPORTUNITY_LIMIT:
+                raise ValueError(f"Discovery exceeded {OPPORTUNITY_LIMIT:,} opportunities. Narrow the reactant or site selections.")
+    if not matches:
         st.info("The enabled templates have no compatible site combination for these reactants and selections.")
         st.session_state.pop("approvals_context", None)
         return
     state = st.session_state
-    context = sha256(repr((tuple(o.key for o in opportunities), sorted(left_ids), sorted(right_ids))).encode()).hexdigest()
+    keys = tuple(opportunity.key for _, _, opportunity in matches)
+    context = sha256(repr((keys, tuple((key, sorted(atoms)) for key, atoms in filters.items()))).encode()).hexdigest()
     if state.get("approvals_context") != context:
         state.approvals_context = context
         state.approval_revision = 0
@@ -196,10 +266,10 @@ def _opportunity_ui(core, modifier, templates, left_ids, right_ids):
     first = controls[0].button("Select all compatible")
     clear = controls[1].button("Deselect all")
     if first or clear:
-        state.approval_defaults = frozenset(o.key for o in opportunities) if first else frozenset()
+        state.approval_defaults = frozenset(keys) if first else frozenset()
         state.approval_revision += 1
     rows = []
-    for opportunity in opportunities:
+    for core, modifier, opportunity in matches:
         template = opportunity.template
         rows.append({
             "Approve": opportunity.key in state.approval_defaults,
@@ -214,17 +284,19 @@ def _opportunity_ui(core, modifier, templates, left_ids, right_ids):
     edited = st.data_editor(pd.DataFrame(rows), hide_index=True, height=280, key=f"approval_{context}_{state.approval_revision}",
                             disabled=[column for column in rows[0] if column != "Approve"],
                             column_config={"Approve": st.column_config.CheckboxColumn(required=True)})
-    approved = tuple(opportunity for opportunity, value in zip(opportunities, edited["Approve"]) if value)
-    state.approved_opportunity_ids = frozenset(o.key for o in approved)
-    controls[2].metric("Approved / available", f"{len(approved):,} / {len(opportunities):,}")
+    approved = tuple(match for match, value in zip(matches, edited["Approve"]) if value)
+    state.approved_opportunity_ids = frozenset(opportunity.key for _, _, opportunity in approved)
+    controls[2].metric("Approved / available", f"{len(approved):,} / {len(matches):,}")
     with st.expander("Preview one opportunity"):
         preview = st.selectbox(
-            "Site combination", list(range(len(opportunities))), index=None,
-            format_func=lambda i: f"{rows[i]['Channel']} · core {rows[i]['Core atoms']} · modifier {rows[i]['Modifier atoms']}",
+            "Site combination", list(range(len(matches))), index=None,
+            format_func=lambda i: (f"{rows[i]['Channel']} · {rows[i]['Core']} ({rows[i]['Core atoms']})"
+                                   f" + {rows[i]['Modifier']} ({rows[i]['Modifier atoms']})"),
             key=f"preview_{context}",
         )
         if preview is not None and st.button("Preview product and highlight sites"):
-            opportunity = opportunities[preview]
+            core, modifier, opportunity = matches[preview]
+            state.pending_preview_reactants = (core.molecule_id, modifier.molecule_id)
             products, outcomes = generate_selected(core, modifier, (opportunity,))
             state.selected_opportunity_preview = {
                 "key": opportunity.key, "core": opportunity.core_site.ids, "modifier": opportunity.modifier_site.ids,
@@ -235,7 +307,7 @@ def _opportunity_ui(core, modifier, templates, left_ids, right_ids):
         saved = state.get("selected_opportunity_preview")
         if saved:
             st.code(saved["result"], language="text")
-    target = setting_widget("selected_output", "Selected modifications output folder")
+    target = path_setting("selected_output", "Selected modifications output folder")
     if len(approved) >= 500:
         st.warning(f"This job will attempt {len(approved):,} modifications. Generation can be cancelled between attempts.")
     if st.button("Generate Selected Modifications", type="primary",
@@ -244,12 +316,14 @@ def _opportunity_ui(core, modifier, templates, left_ids, right_ids):
         if output.exists():
             st.error("Choose a new output directory to preserve the existing run.")
         else:
-            start_generation(core, modifier, approved, output)
+            start_generation(approved, output)
             st.rerun()
 
 
 def render_targeted_generation():
     state = st.session_state
+    if preview := state.pop("pending_preview_reactants", None):
+        state.keep_core_focus, state.keep_modifier_focus = preview
     if message := state.pop("library_message", None):
         st.success(message)
     library = user_library()
@@ -284,11 +358,11 @@ def render_targeted_generation():
     left, right = st.columns((share, 100 - share))
     try:
         with left:
-            core = _molecule_input("core", library, records)
-            core_atoms = _viewer(core, templates)
+            cores, core = _molecule_input("core", library, records)
+            _viewer(core, templates)
         with right:
-            modifier = _molecule_input("modifier", library, records)
-            modifier_atoms = _viewer(modifier, templates)
-        _opportunity_ui(core, modifier, templates, core_atoms, modifier_atoms)
+            modifiers, modifier = _molecule_input("modifier", library, records)
+            _viewer(modifier, templates)
+        _opportunity_ui(cores, modifiers, templates)
     except (ValueError, RuntimeError) as exc:
         st.error(str(exc))

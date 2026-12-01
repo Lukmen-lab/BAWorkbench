@@ -1,12 +1,17 @@
 # Architecture and Workbench workflows
 
-The local [Streamlit app](../ba_conjugate_workbench/app.py) binds three workspaces to one browser session. Navigation preserves loaded candidates, current selections, inspection filters, curation drafts, and approvals while their reactants and site selections stay the same. Curation and generated run files remain available on disk. The local launcher binds to the loopback interface.
+The local [Streamlit app](../ba_conjugate_workbench/app.py) binds four workspaces to one browser session. Navigation preserves loaded candidates, current selections, inspection filters, curation drafts, and approvals while their reactants and site selections stay the same. Curation and generated run files remain available on disk. The local launcher binds to the loopback interface.
 
 | Workspace | Use |
 | --- | --- |
 | Generation | Select searchable predefined or user entries. Paste SMILES or a MOL connection table, validate it, inspect the molecular depiction, and optionally register. Select atoms and groups, preview an opportunity, and approve the individual site rows. The separate predefined batch view runs the established BA generator. |
-| Inspection | Load a run folder, TSV, CSV, or JSON. Filter and sort, select a candidate, examine formula, mass and provenance, draw an RDKit 2D depiction, generate a computational 3D conformer, and save curation. Explicitly register the selected product as a new core or modifier. |
-| Export | Choose the selected, visible or curated candidate scope and export table, docking SMILES, SDF, metadata, or Boltz ligand YAML. Set the curation directory in Settings. |
+| Load conjugations from previous run | Discover run folders or use a popup to browse local drives, folders, and candidate TSV, CSV, or JSON files. A successful load opens Inspection. |
+| Inspection | Sort candidates, select a row, examine formula, mass and provenance, draw an RDKit 2D depiction, and generate a computational 3D conformer. Explicitly register the selected product as a new core or modifier. |
+| Export | Filter by core, partner, chemistry, masses, review flags, curation status, or reviewer. Save curation status and notes, then choose the selected, filtered, or curated scope for export. |
+
+In Generation, click any path in **Settings** to browse local files or folders. Small reactant lists show inline checkboxes. Longer lists open in a searchable picker. The summary shows up to nine selected names with a **+N more selected** control for the rest. The 2D viewer focuses one selected molecule per role while discovery checks all selected pairs.
+
+The **Predefined bile acid reactions** workflow exposes the established C24 amide and ester, O-acylation, O-glycoside, glucan fragment, sulfate, phosphate, and reactive carbonyl channels.
 
 In Generation, numbered labels refer to persistent atom IDs within a particular molecule revision. Conventional bile acid positions such as C-3 appear alongside the corresponding stable identifiers in the atom selector. Click an atom to toggle it or use the multi-select for keyboard access. The viewer supports zoom controls, Ctrl + mouse wheel zoom and dragging from blank space to pan. Explicitly entered hydrogen atoms have persistent IDs. Added display hydrogens receive view-only numbers.
 

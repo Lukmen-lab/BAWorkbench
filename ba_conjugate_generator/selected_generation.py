@@ -27,9 +27,15 @@ def _reactant(record):
 
 
 def generate_selected(core, modifier, opportunities, *, cancel=None, progress=None):
+    approvals = ((core, modifier, opportunity) for opportunity in opportunities)
+    return generate_approved(approvals, cancel=cancel, progress=progress)
+
+
+def generate_approved(approvals, *, cancel=None, progress=None):
+    """Generate approved mappings across one or more reactant pairs."""
     cancel = cancel or Event()
     products, outcomes = {}, []
-    for index, opportunity in enumerate(opportunities):
+    for index, (core, modifier, opportunity) in enumerate(approvals):
         if cancel.is_set():
             break
         template = opportunity.template

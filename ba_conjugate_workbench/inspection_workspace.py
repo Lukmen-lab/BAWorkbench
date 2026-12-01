@@ -1,12 +1,10 @@
-"""Candidate selection, visualization, filters, and curation."""
+"""Candidate selection, details, and visualization."""
 
 import pandas as pd
 import streamlit as st
 
 from ba_conjugate_workbench.conformer_cache import cache_size, clear_cache, generate_conformer
-from ba_conjugate_workbench.curation import CURATION_STATUSES, load_curation, save_curation, update_curation
 from ba_conjugate_workbench.data_loader import load_qc_files
-from ba_conjugate_workbench.filters import FilterSpec, apply_filters, column_options, warning_flag_options
 from ba_conjugate_workbench.highlighting import large_flexible_warning
 from ba_conjugate_workbench.library_ui import register_candidate
 from ba_conjugate_workbench.preferences import resolve_path, setting_widget
@@ -19,28 +17,6 @@ from ba_conjugate_workbench.utils import candidate_smiles
 
 def render_inspection(df, cache_dir):
     st.header("Inspection")
-    mass_columns = [column for column in ("neutral_monoisotopic_mass", "mz_M_minus_H", "mz_M_plus_H") if column in df]
-    peak = max((pd.to_numeric(df[column], errors="coerce").max() for column in mass_columns), default=0)
-    mass_ceiling = float(max(2500, peak))
-    with st.expander("Filtering"):
-        spec = FilterSpec(
-            cores=st.multiselect("Parent BA core", column_options(df, "parent_core_abbrev"), key="keep_filter_parent_ba_core"),
-            categories=st.multiselect("Candidate category", column_options(df, "candidate_category"), key="keep_filter_candidate_category"),
-            partners=st.multiselect("Partner molecule", column_options(df, "partner_name"), key="keep_filter_partner_molecule"),
-            reaction_channels=st.multiselect("Reaction channel", column_options(df, "reaction_channel"), key="keep_filter_reaction_channel"),
-            conjugation_sites=st.multiselect("Conjugation site", column_options(df, "conjugation_site"), key="keep_filter_conjugation_site"),
-            modified_positions=st.multiselect("Modified position", column_options(df, "modified_position"), key="keep_filter_modified_position"),
-            docking_statuses=st.multiselect("Docking status", column_options(df, "docking_status"), key="keep_filter_docking_status"),
-            warning_flags=st.multiselect("Warning flags", warning_flag_options(df), key="keep_filter_warning_flags"),
-            mass_range=tuple(st.slider("Neutral mass range", 0.0, mass_ceiling, (0.0, mass_ceiling), key="keep_filter_neutral_mass_range")) if not df.empty else (None, None),
-            mz_minus_h_range=tuple(st.slider("m/z range [M-H]-", 0.0, mass_ceiling, (0.0, mass_ceiling), key="keep_filter_mz_minus")) if not df.empty else (None, None),
-            mz_plus_h_range=tuple(st.slider("m/z range [M+H]+", 0.0, mass_ceiling, (0.0, mass_ceiling), key="keep_filter_mz_plus")) if not df.empty else (None, None),
-            formula_contains_n=st.checkbox("Formula contains N", key="keep_filter_formula_contains_n"),
-            formula_contains_s=st.checkbox("Formula contains S", key="keep_filter_formula_contains_s"),
-            formula_contains_p=st.checkbox("Formula contains P", key="keep_filter_formula_contains_p"),
-            manual_review_required={"Any": None, "Yes": True, "No": False}[st.selectbox("Manual review required", ["Any", "Yes", "No"], key="keep_manual_review_filter")],
-            text_search=st.text_input("Text search", key="keep_filter_text_search"),
-        )
     with st.expander("Visualization"):
         table_height = setting_widget("inspection_table_height", "Candidate table height", st.slider, min_value=240, max_value=1000, step=20)
         show_2d = setting_widget("show_2d", "Show 2D structure", st.checkbox)
@@ -66,8 +42,7 @@ def render_inspection(df, cache_dir):
         "show_bond": st.session_state.highlight_bond,
         "show_site": st.session_state.highlight_site,
     }
-    st.session_state.filter_spec = spec
-    visible = apply_filters(df, spec) if not df.empty else df
+    visible = df
     top_cols = st.columns(6)
     top_cols[0].metric("Total loaded", len(df))
     top_cols[1].metric("Visible", len(visible))
@@ -111,6 +86,8 @@ def render_inspection(df, cache_dir):
         if not matches.empty:
             selected_row = matches.iloc[0].to_dict()
 
+    if selected_row is not None:
+        st.session_state.last_detail_candidate_id = str(selected_row["candidate_id"])
     st.subheader("Selected Candidate Details")
     if selected_row is None:
         st.info("Select a candidate row to inspect structures and metadata.")
@@ -159,26 +136,3 @@ def render_inspection(df, cache_dir):
                         st.info(msg)
                     st.iframe(molblock_to_html(result.mol_block, selected_row, label_mode=label_mode), height=560)
                     st.caption("Computational conformer. Drag to rotate or pan, and scroll to zoom.")
-
-        st.subheader("Curation")
-        curation_folder = resolve_path(st.session_state.curation_folder)
-        curation_path = curation_folder / "curation_state.tsv"
-        selected_detail_id = str(selected_row["candidate_id"])
-        if st.session_state.last_detail_candidate_id != selected_detail_id:
-            status = str(selected_row.get("curation_status", "unreviewed"))
-            st.session_state.curation_status_input = status if status in CURATION_STATUSES else "unreviewed"
-            st.session_state.reviewer_input = str(selected_row.get("reviewer", ""))
-            st.session_state.curation_notes_input = str(selected_row.get("curation_notes", ""))
-            st.session_state.last_detail_candidate_id = selected_detail_id
-        cur_status = st.selectbox("Curation status", CURATION_STATUSES, key="curation_status_input")
-        reviewer = st.text_input("Reviewer", key="reviewer_input")
-        notes = st.text_area("Curation notes", height=120, key="curation_notes_input")
-        if st.button("Save curation for selected"):
-            curation_df = load_curation(curation_path)
-            curation_df = update_curation(curation_df, str(selected_row["candidate_id"]), cur_status, notes, reviewer)
-            try:
-                save_curation(curation_df, curation_path)
-            except OSError as exc:
-                st.error(f"Could not save curation: {exc}")
-            else:
-                st.success(f"Curation saved to {curation_path}")

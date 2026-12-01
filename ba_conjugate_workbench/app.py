@@ -13,8 +13,9 @@ from ba_conjugate_workbench.generation_workspace import render_generation
 from ba_conjugate_workbench.generation_jobs import show_generation_progress
 from ba_conjugate_workbench.inspection_workspace import render_inspection
 from ba_conjugate_workbench.preferences import (
-    init_preferences, render_preferences, resolve_path, save_preferences, setting_widget,
+    LOAD_WORKSPACE, WORKSPACES, init_preferences, render_preferences, resolve_path, save_preferences, setting_widget,
 )
+from ba_conjugate_workbench.path_picker import path_picker, render_path_dialog
 from ba_conjugate_workbench.process_control import schedule_workbench_shutdown
 from ba_conjugate_workbench.state import init_state
 
@@ -33,30 +34,65 @@ def run_changed():
     reset_selection()
 
 
+def open_run(folder=None, candidate_file=None):
+    if candidate_file:
+        result = load_candidate_file(resolve_path(candidate_file))
+    elif folder == "Bundled example":
+        result = load_candidate_file(Path(str(files("ba_conjugate_workbench").joinpath("example_candidates.csv"))))
+    else:
+        result = load_run_folder(resolve_path(folder))
+    if candidate_file:
+        st.session_state.run_folder = str(result.source_path.parent)
+    elif folder is not None:
+        st.session_state.run_folder = folder
+    run_changed()
+    st.session_state.candidate_file = candidate_file or ""
+    st.session_state.pop("loaded_source", None)
+    st.session_state.pending_discovered_run = st.session_state.run_folder
+    st.session_state.pending_workspace = "Inspection"
+    st.session_state.generation_message = f"Loaded {len(result.candidates):,} candidates from {result.source_path.name}."
+    save_preferences()
+
+
 def render_load_controls():
-    with st.expander("Load generated results"):
-        search = st.session_state.run_search_root
+    st.header(LOAD_WORKSPACE)
+    root = resolve_path(st.session_state.run_search_root)
+    try:
+        options = discover_run_folders(root)
+        if st.session_state.run_search_root == "outputs" and not st.session_state.project_directory:
+            parent = Path.cwd().parent
+            if (parent / "ba_conjugate_generator").is_dir():
+                options.extend(discover_run_folders(parent / "outputs"))
+    except OSError as exc:
+        st.warning(f"Could not search run folders: {exc}")
+        options = []
+    current = st.session_state.run_folder
+    options = list(dict.fromkeys(["Bundled example", *([current] if current else []), *options]))
+    if pending := st.session_state.pop("pending_discovered_run", None):
+        st.session_state.keep_discovered_run = pending
+    if st.session_state.get("keep_discovered_run") not in options:
+        st.session_state.keep_discovered_run = current or "Bundled example"
+    discovered = st.selectbox("Load existing run folder", options, key="keep_discovered_run", filter_mode="fuzzy")
+    if st.button("Load selected run"):
         try:
-            root = resolve_path(search) if st.session_state.project_directory else Path(search).expanduser()
-            options = discover_run_folders(root)
-        except OSError as exc:
-            st.warning(f"Could not search run folders: {exc}")
-            options = []
-        current = st.session_state.run_folder
-        if current and current not in options:
-            options.insert(0, current)
-        setting_widget(
-            "run_folder", "Load existing run folder", st.selectbox, run_changed,
-            options=options, accept_new_options=True, filter_mode="fuzzy",
-            placeholder="Select or enter a run folder",
-        )
-        def file_changed():
-            st.session_state.pop("temporary_products", None)
-            reset_selection()
-        setting_widget("candidate_file", "Load candidates_full.tsv/csv/json", on_change=file_changed)
-        if st.button("Reload"):
-            reset_selection()
-            st.session_state.pop("loaded_source", None)
+            open_run(folder=discovered)
+        except (OSError, ValueError) as exc:
+            st.error(f"Could not load candidates: {exc}")
+        else:
+            st.rerun()
+    run_path = current if current != "Bundled example" else ""
+    path_picker("load_run", "Browse for a run folder", run_path, root,
+                lambda path: open_run(folder=path), allow_new=False)
+    path_picker("load_candidate_file", "Browse for a candidate file", st.session_state.candidate_file,
+                resolve_path(run_path) if run_path else root, lambda path: open_run(candidate_file=path),
+                directory=False, allow_new=False, suffixes=(".tsv", ".csv", ".json"))
+    if st.button("Reload current source"):
+        try:
+            open_run(folder=current, candidate_file=st.session_state.candidate_file)
+        except (OSError, ValueError) as exc:
+            st.error(f"Could not load candidates: {exc}")
+        else:
+            st.rerun()
 
 
 def load_current():
@@ -119,7 +155,7 @@ def main():
         save_preferences()
     st.title("Bile Acid Conjugate Workbench")
     with st.sidebar:
-        workspace = setting_widget("workspace", "Workspace", st.radio, options=["Generation", "Inspection", "Export"])
+        workspace = setting_widget("workspace", "Workspace", st.radio, options=WORKSPACES)
         if st.button("Terminate Workbench", help="Save settings and stop the local server."):
             save_preferences()
             schedule_workbench_shutdown()
@@ -141,16 +177,18 @@ def main():
         render_generation()
     else:
         st.session_state.restore_approval_widget = True
-    if workspace != "Generation":
+    if workspace == LOAD_WORKSPACE:
+        render_load_controls()
+    if workspace in {"Inspection", "Export"}:
         cache_dir = resolve_path(st.session_state.cache_folder)
         if workspace == "Inspection":
-            render_load_controls()
             render_inspection(load_current(), cache_dir)
         else:
             try:
                 render_export(load_current(), cache_dir)
             except (OSError, ValueError) as exc:
                 st.error(f"Export failed: {exc}")
+    render_path_dialog()
 
 
 if __name__ == "__main__":

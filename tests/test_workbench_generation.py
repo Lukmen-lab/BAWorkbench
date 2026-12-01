@@ -81,3 +81,16 @@ def test_workbench_repairs_missing_unmodified_rows_instead_of_crashing(tmp_path,
     assert summary["unmodified_ba_repaired"]
     assert set(candidates["parent_core_abbrev"]) == {"CA", "LCA"}
     assert set(candidates["reaction_channel"]) == {"unmodified"}
+
+
+def test_batch_channels_remain_independently_selectable(tmp_path):
+    summary = run_generation(
+        WorkbenchGenerationRequest(
+            cores=["CA"], mode="broad_covalent", output=tmp_path, max_saccharide_dp=2,
+            enabled_channels=frozenset({"BA_O_phosphorylation", "BA_O_glycoside"}),
+        )
+    )
+    rows = pd.read_csv(tmp_path / "candidates_full.csv")
+    assert summary["candidate_count"] == len(rows)
+    assert set(rows["reaction_channel"]) == {"unmodified", "BA_O_phosphorylation", "BA_O_glycoside"}
+    assert "BA_polymeric_fragment_model" not in set(rows["candidate_category"])

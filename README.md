@@ -77,7 +77,7 @@ The app opens locally in a browser, normally at `http://localhost:8501`. Use **T
 
 ## Quick start
 
-The Workbench initially loads a small bundled sample. A historical example run is available under `examples/example_run`. Choose **Generation → Predefined batch generation** to generate the default library, or use the command line:
+The Workbench initially loads a small bundled sample. A historical example run is available under `examples/example_run`. Choose **Generation → Predefined bile acid reactions** to generate the default library, or use the command line:
 
 ```bash
 ba-conjugate-generator generate \
@@ -140,12 +140,12 @@ Runtime `outputs/` and `cache/` directories are intentionally excluded from Git.
 
 ## Workbench workflow
 
-1. Open **Generation**. Choose a predefined or user-defined core and modifier, or paste new structures. Validate, inspect, and optionally register each molecule.
-2. Leave atom selections empty to discover all supported combinations, or select numbered atoms or functional groups to narrow the list. Approve individual rows and choose a new output folder.
-3. In **Inspection**, load an existing run or inspect the generated candidates. Review 2D structures and provenance, build a 3D conformer, and curate candidates.
-4. In **Export**, select a scope and write tables, metadata, docking SMILES, SDF, or Boltz ligand YAML.
+1. Open **Generation**. Check one or more cores and modifiers or paste new structures. Use the viewer to inspect and optionally register molecules.
+2. Leave atom selections empty to discover opportunities for all selected pairs, or select numbered atoms or functional groups to narrow the list. Approve rows and choose a new output folder.
+3. To reopen results, choose **Load conjugations from previous run** and browse to a run folder or candidate file. In **Inspection**, review structures, provenance, and conformers.
+4. In **Export**, filter and curate candidates. Select the candidate scope and export tables, metadata, docking SMILES, SDF, or Boltz ligand YAML.
 
-Use **Settings** to edit local paths and preferences. The user library and settings persist across restarts. See the [Workbench guide](docs/workbench.md), [example workflow](examples/targeted_workflow.md), and [storage guide](docs/storage.md).
+Click a path under **Settings** to open the local file browser. The user library and settings persist across restarts. See the [Workbench guide](docs/workbench.md), [example workflow](examples/targeted_workflow.md), and [storage guide](docs/storage.md).
 
 The targeted workflow supports six neutral connectivity templates, including amide and ester formation in both reactant orientations, sulfate esters, and phosphate esters. The original predefined batch workflow retains its existing chemistry. The in-app graphical drawing editor and a standalone executable are open release items. See the [license audit](LICENSE_AUDIT.md) and [development report](docs/development-report.md).
 

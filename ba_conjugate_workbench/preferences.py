@@ -9,11 +9,23 @@ from tempfile import NamedTemporaryFile
 
 import streamlit as st
 
+from .path_picker import path_picker
+
+
+LOAD_WORKSPACE = "Load conjugations from previous run"
+WORKSPACES = ("Generation", LOAD_WORKSPACE, "Inspection", "Export")
+FILE_PATHS = {
+    "library_path": (),
+    "template_path": (".yaml", ".yml"),
+    "partner_path": (".yaml", ".yml", ".json"),
+    "library_transfer": (),
+}
 
 PATH_LABELS = {
     "project_directory": "Project / working directory",
     "run_search_root": "Run discovery directory",
-    "generation_output": "Generation output folder",
+    "generation_output": "Predefined batch output folder",
+    "selected_output": "Selected modifications output folder",
     "curation_folder": "Curation directory",
     "export_folder": "Export directory",
     "boltz_folder": "Boltz ligand export directory",
@@ -78,7 +90,7 @@ def read_settings(path: Path) -> dict:
         raise ValueError("Unsupported settings schema")
     values = document["settings"]
     settings = {key: values[key] if type(values.get(key)) is type(default) else default for key, default in DEFAULTS.items()}
-    if settings["workspace"] not in {"Generation", "Inspection", "Export"}:
+    if settings["workspace"] not in WORKSPACES:
         settings["workspace"] = DEFAULTS["workspace"]
     settings["generation_core_width"] = max(30, min(70, settings["generation_core_width"]))
     settings["inspection_table_height"] = max(240, min(1000, settings["inspection_table_height"]))
@@ -158,14 +170,26 @@ def setting_widget(key, label, widget=None, on_change=None, **kwargs):
     return (widget or st.text_input)(label, key=key, on_change=changed, **kwargs)
 
 
+def path_setting(key, label, *, context="", directory=None, allow_new=True, suffixes=None):
+    def accept(value):
+        st.session_state[key] = value
+        save_preferences()
+
+    base = Path.cwd() if key == "project_directory" else resolve_path("")
+    path_picker(
+        f"{context}{key}", label, st.session_state[key], base, accept,
+        directory=key not in FILE_PATHS if directory is None else directory,
+        allow_new=allow_new, suffixes=FILE_PATHS.get(key, ()) if suffixes is None else suffixes,
+    )
+    return st.session_state[key]
+
+
 def render_preferences() -> None:
     with st.expander("Settings"):
-        for key, label in PATH_LABELS.items():
-            if (st.session_state.workspace, key) not in {
-                ("Generation", "generation_output"), ("Generation", "library_transfer"),
-                ("Export", "export_folder"), ("Export", "boltz_folder")
-            }:
-                setting_widget(key, label)
+        columns = st.columns(2)
+        for index, (key, label) in enumerate(PATH_LABELS.items()):
+            with columns[index % len(columns)]:
+                path_setting(key, label, context="settings_")
         st.caption(f"Settings and the default molecular library live in {data_directory()}.")
         for key in ("project_directory", "run_search_root", "candidate_file", "library_path", "template_path", "partner_path"):
             value = st.session_state[key]

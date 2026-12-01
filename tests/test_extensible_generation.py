@@ -247,3 +247,18 @@ def test_generation_products_can_be_registered_with_their_atom_ids_and_pathway(t
     assert registered.isomeric_smiles == product["isomeric_smiles"]
     assert set(atom_index(registered.mol())) == {link["product_atom_id"] for link in pathway["atom_correspondence"] if link["product_atom_id"]}
     assert registered.provenance["pathway"] == pathway["opportunity_id"]
+
+
+def test_approved_generation_spans_selected_reactant_pairs():
+    from ba_conjugate_generator.selected_generation import generate_approved
+
+    core = prepare_molecule("CC(=O)O", "Acid", "core")
+    methylamine = prepare_molecule("CN", "Methylamine", "modifier")
+    ethanol = prepare_molecule("CCO", "Ethanol", "modifier")
+    approved = [(core, modifier, discover(core, modifier)[0]) for modifier in (methylamine, ethanol)]
+    rows, outcomes = generate_approved(approved)
+    assert [outcome["status"] for outcome in outcomes] == ["generated", "generated"]
+    assert {row["isomeric_smiles"] for row in rows} == {"CNC(C)=O", "CCOC(C)=O"}
+    assert {row["generation_provenance"][0]["modifier"]["id"] for row in rows} == {
+        methylamine.molecule_id, ethanol.molecule_id
+    }

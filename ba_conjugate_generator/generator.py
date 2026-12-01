@@ -7,7 +7,7 @@ from dataclasses import asdict
 
 from rdkit import Chem
 
-from .config import GeneratorConfig
+from .config import BATCH_CHANNELS, GeneratorConfig
 from .cores import BileAcidCore
 from .grouping import assign_structure_duplicate_groups, group_ids
 from .mass import calculate_mass_properties
@@ -185,6 +185,7 @@ def _record(core: BileAcidCore, partner: Partner, product: ReactionProduct, conf
 
 
 def generate_candidates(cores: list[BileAcidCore], partners: list[Partner], config: GeneratorConfig) -> tuple[list[dict], list[dict], list[dict]]:
+    enabled = BATCH_CHANNELS if config.enabled_channels is None else config.enabled_channels
     candidates: list[dict] = []
     invalid: list[dict] = []
     excluded: list[dict] = []
@@ -205,12 +206,14 @@ def generate_candidates(cores: list[BileAcidCore], partners: list[Partner], conf
             continue
         for core in cores:
             products: list[ReactionProduct] = []
-            products.extend(c24_amides(core, partner))
-            products.extend(c24_esters(core, partner))
-            products.extend(ba_o_acyl(core, partner))
-            if config.mode != "primary_docking" or partner.source_category == "saccharide":
+            for channel, build_products in (
+                ("C24_amide", c24_amides), ("C24_ester", c24_esters), ("BA_O_acyl", ba_o_acyl),
+            ):
+                if channel in enabled:
+                    products.extend(build_products(core, partner))
+            if "BA_O_glycoside" in enabled and (config.mode != "primary_docking" or partner.source_category == "saccharide"):
                 products.extend(glycosides(core, partner))
-            if config.mode in {"broad_covalent", "manual_review"}:
+            if "reactive_carbonyl" in enabled and config.mode in {"broad_covalent", "manual_review"}:
                 products.extend(reactive_carbonyl_adducts(core, partner))
             if config.mode == "primary_docking":
                 products = [p for p in products if p.reaction_channel in PRIMARY_CHANNELS and p.candidate_category != "BA_polymeric_fragment_model"]
@@ -219,15 +222,17 @@ def generate_candidates(cores: list[BileAcidCore], partners: list[Partner], conf
                     candidates.append(_record(core, partner, product, config))
                 except Exception as exc:
                     invalid.append({"partner_name": partner.partner_name, "core": core.abbrev, "reason": str(exc)})
-        if "glucan_fragments" in partner.allowed_reaction_channels and config.mode in {"broad_covalent", "manual_review"}:
+        if ("BA_polymeric_fragment_model" in enabled and "glucan_fragments" in partner.allowed_reaction_channels
+                and config.mode in {"broad_covalent", "manual_review"}):
             for core in cores:
                 for product in glucan_fragment_products(core, config.max_saccharide_dp):
                     candidates.append(_record(core, partner, product, config))
-    if config.mode in {"broad_covalent", "manual_review"}:
+    if config.mode in {"broad_covalent", "manual_review"} and {"BA_O_sulfation", "BA_O_phosphorylation"}.intersection(enabled):
         pseudo = Partner("inorganic sulfate/phosphate donor", "covalent_sulfate_phosphate", smiles="", allowed_reaction_channels=[])
         for core in cores:
             for product in sulfate_phosphate_esters(core):
-                candidates.append(_record(core, pseudo, product, config))
+                if product.reaction_channel in enabled:
+                    candidates.append(_record(core, pseudo, product, config))
     unique_candidates: list[dict] = []
     candidates_by_id: dict[str, dict] = {}
     for candidate in candidates:

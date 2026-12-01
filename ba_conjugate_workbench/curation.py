@@ -74,12 +74,13 @@ def update_curation(df: pd.DataFrame, candidate_id: str, status: str, notes: str
 
 
 def merge_curation(candidates: pd.DataFrame, curation: pd.DataFrame) -> pd.DataFrame:
-    base = candidates.drop(columns=[c for c in ["curation_status", "curation_notes", "reviewer", "review_timestamp"] if c in candidates.columns])
-    if curation.empty:
-        curation = empty_curation(base["candidate_id"].astype(str).tolist())
-    merged = base.merge(curation, how="left", on="candidate_id")
-    merged["curation_status"] = merged["curation_status"].fillna("unreviewed")
-    merged["curation_notes"] = merged["curation_notes"].fillna("")
-    merged["reviewer"] = merged["reviewer"].fillna("")
-    merged["review_timestamp"] = merged["review_timestamp"].fillna("")
+    ids = candidates["candidate_id"].astype(str)
+    local = curation.copy()
+    local["candidate_id"] = local["candidate_id"].astype(str)
+    local = local.drop_duplicates("candidate_id", keep="last").set_index("candidate_id")
+    merged = candidates.copy()
+    for column in CURATION_COLUMNS[1:]:
+        default = "unreviewed" if column == "curation_status" else ""
+        imported = merged[column].replace("", default).fillna(default) if column in merged else default
+        merged[column] = ids.map(local[column]).fillna(imported)
     return merged

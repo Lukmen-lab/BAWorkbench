@@ -7,7 +7,7 @@ from threading import Event
 
 import streamlit as st
 
-from ba_conjugate_generator.selected_generation import generate_selected, write_selected_run
+from ba_conjugate_generator.selected_generation import generate_approved, write_selected_run
 
 from .generation_controls import run_generation
 
@@ -26,14 +26,14 @@ class GenerationJob:
     future: object = None
 
 
-def start_generation(core, modifier, opportunities, output):
-    job = GenerationJob(len(opportunities), output)
+def start_generation(approvals, output):
+    job = GenerationJob(len(approvals), output)
 
     def progress(completed):
         job.completed = completed
 
     def generate():
-        candidates, outcomes = generate_selected(core, modifier, opportunities, cancel=job.cancel, progress=progress)
+        candidates, outcomes = generate_approved(approvals, cancel=job.cancel, progress=progress)
         try:
             write_selected_run(output, candidates, outcomes)
         except (OSError, ValueError) as exc:

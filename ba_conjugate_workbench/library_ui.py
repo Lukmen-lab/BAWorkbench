@@ -10,7 +10,7 @@ import streamlit as st
 from ba_conjugate_generator.molecular_library import MolecularLibrary
 from ba_conjugate_generator.molecules import duplicate_molecule, parse_smiles, prepare_molecule, structure_smiles
 
-from .preferences import data_directory, resolve_path, setting_widget
+from .preferences import data_directory, path_setting, resolve_path
 from .utils import candidate_smiles
 
 
@@ -35,7 +35,7 @@ def save_record(library, record, allow_duplicate=False):
 
 def render_library_transfer(library):
     with st.expander("Library backup and import"):
-        path = setting_widget("library_transfer", "Backup or import database file")
+        path = path_setting("library_transfer", "Backup or import database file")
         if st.button("Create library backup", disabled=not path.strip()):
             try:
                 library.backup(resolve_path(path))

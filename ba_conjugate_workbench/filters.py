@@ -27,6 +27,8 @@ class FilterSpec:
     formula_contains_p: bool = False
     manual_review_required: bool | None = None
     text_search: str = ""
+    curation_statuses: list[str] = field(default_factory=list)
+    reviewers: list[str] = field(default_factory=list)
 
 
 def _isin(df: pd.DataFrame, column: str, values: list[str]) -> pd.Series:
@@ -57,6 +59,8 @@ def apply_filters(df: pd.DataFrame, spec: FilterSpec) -> pd.DataFrame:
     mask &= _isin(df, "conjugation_site", spec.conjugation_sites)
     mask &= _isin(df, "modified_position", spec.modified_positions)
     mask &= _isin(df, "docking_status", spec.docking_statuses)
+    mask &= _isin(df, "curation_status", spec.curation_statuses)
+    mask &= _isin(df, "reviewer", spec.reviewers)
     mask &= _range(df, "neutral_monoisotopic_mass", spec.mass_range)
     mask &= _range(df, "mz_M_minus_H", spec.mz_minus_h_range)
     mask &= _range(df, "mz_M_plus_H", spec.mz_plus_h_range)
