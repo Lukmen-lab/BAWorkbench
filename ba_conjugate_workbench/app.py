@@ -15,7 +15,7 @@ from ba_conjugate_workbench.inspection_workspace import render_inspection
 from ba_conjugate_workbench.preferences import (
     LOAD_WORKSPACE, WORKSPACES, init_preferences, render_preferences, resolve_path, save_preferences, setting_widget,
 )
-from ba_conjugate_workbench.path_picker import path_picker, render_path_dialog
+from ba_conjugate_workbench.path_picker import path_picker
 from ba_conjugate_workbench.process_control import schedule_workbench_shutdown
 from ba_conjugate_workbench.state import init_state
 
@@ -188,7 +188,6 @@ def main():
                 render_export(load_current(), cache_dir)
             except (OSError, ValueError) as exc:
                 st.error(f"Export failed: {exc}")
-    render_path_dialog()
 
 
 if __name__ == "__main__":

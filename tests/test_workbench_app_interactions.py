@@ -1,6 +1,7 @@
 import pytest
 
 from pathlib import Path
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
@@ -16,10 +17,8 @@ def isolated_preferences(tmp_path, monkeypatch):
 
 
 def choose_path(app, key, value):
-    app.button(key=f"browse_{key}").click().run()
-    assert not app.exception
-    app.text_input(key="path_picker_location").set_value(str(value))
-    app.button(key="path_apply").click().run()
+    with patch("ba_conjugate_workbench.path_picker.choose_native_path", return_value=str(value)):
+        app.button(key=f"browse_{key}").click().run()
     assert not app.exception
 
 

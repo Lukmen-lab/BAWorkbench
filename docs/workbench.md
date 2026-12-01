@@ -5,7 +5,7 @@ The local [Streamlit app](../ba_conjugate_workbench/app.py) binds four workspace
 | Workspace | Use |
 | --- | --- |
 | Generation | Select searchable predefined or user entries. Paste SMILES or a MOL connection table, validate it, inspect the molecular depiction, and optionally register. Select atoms and groups, preview an opportunity, and approve the individual site rows. The separate predefined batch view runs the established BA generator. |
-| Load conjugations from previous run | Discover run folders or use a popup to browse local drives, folders, and candidate TSV, CSV, or JSON files. A successful load opens Inspection. |
+| Load conjugations from previous run | Discover run folders or use the operating system's native browser to choose folders and candidate TSV, CSV, or JSON files anywhere on mounted storage. A successful load opens Inspection. |
 | Inspection | Sort candidates, select a row, examine formula, mass and provenance, draw an RDKit 2D depiction, and generate a computational 3D conformer. Explicitly register the selected product as a new core or modifier. |
 | Export | Filter by core, partner, chemistry, masses, review flags, curation status, or reviewer. Save curation status and notes, then choose the selected, filtered, or curated scope for export. |
 

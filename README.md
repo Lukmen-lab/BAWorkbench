@@ -145,7 +145,7 @@ Runtime `outputs/` and `cache/` directories are intentionally excluded from Git.
 3. To reopen results, choose **Load conjugations from previous run** and browse to a run folder or candidate file. In **Inspection**, review structures, provenance, and conformers.
 4. In **Export**, filter and curate candidates. Select the candidate scope and export tables, metadata, docking SMILES, SDF, or Boltz ligand YAML.
 
-Click a path under **Settings** to open the local file browser. The user library and settings persist across restarts. See the [Workbench guide](docs/workbench.md), [example workflow](examples/targeted_workflow.md), and [storage guide](docs/storage.md).
+Click a path under **Settings** to open the operating system's native file or folder browser. It can navigate any mounted drive or network location available to the current Windows account. The user library and settings persist across restarts. See the [Workbench guide](docs/workbench.md), [example workflow](examples/targeted_workflow.md), and [storage guide](docs/storage.md).
 
 The targeted workflow supports six neutral connectivity templates, including amide and ester formation in both reactant orientations, sulfate esters, and phosphate esters. The original predefined batch workflow retains its existing chemistry. The in-app graphical drawing editor and a standalone executable are open release items. See the [license audit](LICENSE_AUDIT.md) and [development report](docs/development-report.md).
 
