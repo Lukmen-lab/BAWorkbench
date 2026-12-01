@@ -20,6 +20,7 @@ def test_workbench_console_launcher(monkeypatch):
         return 0
 
     monkeypatch.setattr(launcher.subprocess, "call", fake_call)
+    monkeypatch.setattr(launcher, "available_port", lambda: 8507)
 
     with pytest.raises(SystemExit, match="0"):
         launcher.main()
@@ -29,4 +30,12 @@ def test_workbench_console_launcher(monkeypatch):
     assert command[4].endswith("ba_conjugate_workbench\\app.py") or command[4].endswith(
         "ba_conjugate_workbench/app.py"
     )
+    assert command[command.index("--server.port") + 1] == "8507"
     assert command[-2:] == ["--browser.gatherUsageStats", "false"]
+
+
+def test_available_port_skips_occupied_port():
+    with launcher.socket.socket(launcher.socket.AF_INET, launcher.socket.SOCK_STREAM) as occupied:
+        occupied.bind(("127.0.0.1", 0))
+        port = occupied.getsockname()[1]
+        assert launcher.available_port(port, port + 1) == port + 1
