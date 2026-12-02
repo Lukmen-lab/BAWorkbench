@@ -45,7 +45,10 @@ def migrate_cmd(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from . import __version__
+
     parser = argparse.ArgumentParser(prog="ba-conjugate-generator")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(required=True)
     gen = sub.add_parser("generate")
     gen.add_argument("--cores", nargs="+", default=["CA", "CDCA", "DCA", "LCA", "UDCA", "7oxoCA", "7oxoCDCA"])

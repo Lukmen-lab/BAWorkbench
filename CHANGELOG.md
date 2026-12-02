@@ -4,7 +4,9 @@ All notable changes are documented here. The project follows semantic versioning
 
 ## [Unreleased]
 
-### Extensible Workbench development preview
+## [0.2.0]
+
+### Extensible Workbench
 
 - Added a previous-run loading workspace and native operating-system file and folder browsers for loading results and choosing paths.
 - Separated molecule registration and library maintenance into the **Add new core/modifier** workspace.

@@ -1,3 +1,3 @@
 """Local Streamlit workbench for bile acid conjugate candidate review."""
 
-__version__ = "0.1.0"
+from ba_conjugate_generator import __version__ as __version__
