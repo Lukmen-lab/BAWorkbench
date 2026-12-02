@@ -76,6 +76,19 @@ def _draft(role, library, previous=None):
     return record
 
 
+def _delete_library_entry(library, record):
+    role = record.category
+    if st.checkbox(f"Confirm removal of {record.name}", key=f"keep_delete_confirm_{role}_{record.molecule_id}"):
+        if st.button("Delete from library", key=f"delete_{role}"):
+            try:
+                library.delete(record)
+            except LIBRARY_ERRORS as exc:
+                st.error(f"Could not delete molecule: {exc}")
+            else:
+                st.session_state.library_message = f"Deleted {record.name} from the active library."
+                st.rerun()
+
+
 def _molecule_input(role, library, records, *, allow_editing=False):
     st.subheader(role.capitalize())
     state = st.session_state
@@ -113,12 +126,16 @@ def _molecule_input(role, library, records, *, allow_editing=False):
 
     if len(options) < 10:
         st.markdown(f"**Choose {role}**")
-        render_choices(options)
+        if role == "core" and not allow_editing and len(options) > 4:
+            with st.container(height=160):
+                render_choices(options)
+        else:
+            render_choices(options)
     else:
         with st.popover(f"Choose {role}", width="stretch"):
             search = st.text_input(f"Search {role} library", key=f"keep_search_{role}").strip().casefold()
             shown = [record for record in options if search in record.name.casefold() or search in record.molecule_id]
-            with st.container(height=320):
+            with st.container(height=160 if role == "core" and not allow_editing else 320):
                 if not shown:
                     st.info("No matching molecules.")
                 render_choices(shown)
@@ -153,15 +170,10 @@ def _molecule_input(role, library, records, *, allow_editing=False):
                 if draft is not None:
                     active[active.index(record)] = draft
                     record = draft
-            if st.checkbox("Confirm deletion of the saved entry", key=f"keep_delete_confirm_{role}_{current}"):
-                if st.button("Delete from library", key=f"delete_{role}"):
-                    try:
-                        library.delete(by_id[current])
-                    except LIBRARY_ERRORS as exc:
-                        st.error(f"Could not delete molecule: {exc}")
-                    else:
-                        state.library_message = f"Deleted {by_id[current].name} from the active library."
-                        st.rerun()
+            _delete_library_entry(library, by_id[current])
+    elif role == "core" and record.origin == "user":
+        with st.expander("Remove selected user core"):
+            _delete_library_entry(library, record)
     return active, record
 
 

@@ -211,6 +211,26 @@ def test_molecule_choices_keep_multiple_checked_and_show_overflow():
     assert int(app.metric[0].value.split("/")[-1].replace(",", "")) > 2
 
 
+def test_generate_conjugations_can_remove_a_saved_user_core(tmp_path):
+    from ba_conjugate_generator.molecular_library import MolecularLibrary
+    from ba_conjugate_generator.molecules import prepare_molecule
+
+    library = MolecularLibrary(tmp_path / "molecules.sqlite3")
+    core = prepare_molecule("CCO", "Test core", "core")
+    library.save(core)
+    app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    app.radio(key="workspace").set_value(GENERATION_WORKSPACE).run()
+    app.checkbox(key="keep_choose_core_predefined:core:CA").check().run()
+    assert not any(widget.label.startswith("Confirm removal") for widget in app.checkbox)
+    app.checkbox(key=f"keep_choose_core_{core.molecule_id}").check().run()
+    app.selectbox(key="keep_core_focus").select(core.molecule_id).run()
+    app.checkbox(key=f"keep_delete_confirm_core_{core.molecule_id}").check().run()
+    app.button(key="delete_core").click().run()
+    assert not app.exception and not app.error
+    assert library.list()[0] == []
+    assert app.session_state["keep_core_registry"] == ["predefined:core:CA"]
+
+
 def test_previous_run_dropdown_loads_discovered_folder(tmp_path):
     from ba_conjugate_workbench.preferences import DEFAULTS, write_settings
 
