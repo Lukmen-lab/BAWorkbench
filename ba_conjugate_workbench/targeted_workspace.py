@@ -18,7 +18,7 @@ from ba_conjugate_generator.selected_generation import generate_selected
 
 from .generation_jobs import start_generation
 from .library_ui import LIBRARY_ERRORS, render_copy, render_library_transfer, save_record, user_library
-from .molecule_viewer import render_viewer
+from .molecule_viewer import atom_display_label, is_bile_acid_core, render_viewer
 from .preferences import path_setting, resolve_path, setting_widget
 
 
@@ -195,9 +195,10 @@ def _viewer(record, templates):
         state[group_key] = list(active_groups)
         state[f"viewer_identity_{role}"] = identity
     mol = record.mol()
-    labels = {a.GetAtomMapNum(): f"{a.GetSymbol()}:{a.GetAtomMapNum()}" for a in mol.GetAtoms()}
-    for atom, label in record.conventional_labels.items():
-        labels[atom] += f" ({label})"
+    labels = {a.GetAtomMapNum(): atom_display_label(record, a) for a in mol.GetAtoms()}
+    if not is_bile_acid_core(record):
+        for atom, label in record.conventional_labels.items():
+            labels[atom] += f" ({label})"
     groups = _groups(record, templates)
     active_groups = state.get(group_key, [])
     state[group_key] = [label for label in active_groups if label in groups]

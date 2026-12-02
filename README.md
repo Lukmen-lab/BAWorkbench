@@ -77,7 +77,7 @@ The app opens locally in a browser, normally at `http://localhost:8501`. Use **T
 
 ## Quick start
 
-The Workbench initially loads a small bundled sample. A historical example run is available under `examples/example_run`. Choose **Generation → Predefined bile acid reactions** to generate the default library, or use the command line:
+The Workbench initially loads a small bundled sample. A historical example run is available under `examples/example_run`. Choose **Generate conjugations → Predefined bile acid reactions** to generate the default library, or use the command line:
 
 ```bash
 ba-conjugate-generator generate \
@@ -141,7 +141,7 @@ Runtime `outputs/` and `cache/` directories are intentionally excluded from Git.
 ## Workbench workflow
 
 1. Open **Add new core/modifier** to enter, validate, inspect, register, edit, import, or back up reusable molecules.
-2. Open **Generation** and check one or more existing cores and modifiers. Leave atom selections empty to discover opportunities for all selected pairs, or select numbered atoms or functional groups to narrow the list. Approve rows and choose a new output folder.
+2. Open **Generate conjugations** and check one or more existing cores and modifiers. Leave atom selections empty to discover opportunities for all selected pairs, or select numbered atoms or functional groups to narrow the list. Approve rows and choose a new output folder.
 3. To reopen results, choose **Load conjugations from previous run** and browse to a run folder or candidate file. In **Inspection**, review structures, provenance, and conformers.
 4. In **Export**, filter and curate candidates. Select the candidate scope and export tables, metadata, docking SMILES, SDF, or Boltz ligand YAML.
 

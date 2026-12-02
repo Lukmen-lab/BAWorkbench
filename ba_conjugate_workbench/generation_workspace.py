@@ -11,7 +11,7 @@ from ba_conjugate_workbench.targeted_workspace import render_targeted_generation
 
 
 def render_generation():
-    st.header("Generation")
+    st.header("Generate conjugations")
     workflow = st.radio(
         "Generation workflow", ("Selected modifications", "Predefined bile acid reactions"),
         key="keep_generation_workflow", horizontal=True,

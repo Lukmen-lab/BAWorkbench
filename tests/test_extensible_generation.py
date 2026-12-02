@@ -9,7 +9,7 @@ from ba_conjugate_generator.molecules import atom_index, prepare_molecule, prede
 from ba_conjugate_generator.reaction_templates import discover, execute, load_templates
 from ba_conjugate_generator.selected_generation import generate_selected, write_selected_run
 from ba_conjugate_workbench.data_loader import load_run_folder
-from ba_conjugate_workbench.molecule_viewer import viewer_svg
+from ba_conjugate_workbench.molecule_viewer import atom_display_label, viewer_svg
 
 
 @pytest.mark.parametrize("smiles", ["C=[C](C)(C)C", "not a SMILES", "", "C methane"])
@@ -58,6 +58,19 @@ def test_status_of_stereo_and_predefined_conventional_numbering():
     ca = next(item for item in predefined_molecules() if item.molecule_id == "predefined:core:CA")
     assert {"C-3", "C-7", "C-12", "C-24"}.issubset(ca.conventional_labels.values())
     assert len(ca.conventional_labels) == 28
+
+
+def test_bile_acid_viewer_uses_only_requested_conventional_sites():
+    ca = next(record for record in predefined_molecules() if record.molecule_id == "predefined:core:CA")
+    atoms = {atom.GetAtomMapNum(): atom for atom in ca.mol().GetAtoms()}
+    ids = {label: atom_id for atom_id, label in ca.conventional_labels.items()}
+    assert atom_display_label(ca, atoms[ids["C-3"]]) == "C:3"
+    assert atom_display_label(ca, atoms[ids["C-7"]]) == "C:7"
+    assert atom_display_label(ca, atoms[ids["C-12"]]) == "C:12"
+    assert atom_display_label(ca, atoms[ids["C-24"]]) == "C:24"
+    assert atom_display_label(ca, atoms[ids["C-1"]]) == "C"
+    svg = viewer_svg(ca, set(), set(), set())
+    assert all(f'aria-label="C:{site}"' in svg for site in (3, 7, 12, 24))
 
 
 def test_revision_backup_import_and_conflict_rollback(tmp_path):

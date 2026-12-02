@@ -93,6 +93,28 @@ VIEWER_CSS = """
 """
 
 WIDTH, HEIGHT = 560, 340
+CANONICAL_BILE_ACID_SITES = {"C-3": "3", "C-7": "7", "C-12": "12", "C-24": "24"}
+
+
+def is_bile_acid_core(record: MoleculeRecord) -> bool:
+    labels = set(record.conventional_labels.values())
+    return record.category == "core" and set(CANONICAL_BILE_ACID_SITES).issubset(labels)
+
+
+def atom_display_label(record: MoleculeRecord, atom: Chem.Atom, *, numbers=True, elements=True) -> str:
+    """Return the visible label without exposing internal IDs on bile-acid cores."""
+    atom_id = atom.GetAtomMapNum()
+    element = atom.GetSymbol()
+    if atom.GetIsotope():
+        element = f"{atom.GetIsotope()}{element}"
+    charge = atom.GetFormalCharge()
+    if charge:
+        element += ("+" if charge > 0 else "−") + (str(abs(charge)) if abs(charge) != 1 else "")
+    if is_bile_acid_core(record):
+        site = CANONICAL_BILE_ACID_SITES.get(record.conventional_labels.get(atom_id, ""))
+        return f"{element}:{site}" if site else element
+    number = str(atom_id) if numbers else ""
+    return ":".join(filter(None, (element if elements else "", number)))
 
 
 @lru_cache(maxsize=2)
@@ -127,23 +149,23 @@ def viewer_svg(
     options = drawer.drawOptions()
     options.addStereoAnnotation = stereo
     options.padding = 0.12
-    options.noAtomLabels = not numbers and not elements
+    bile_acid_core = is_bile_acid_core(record)
+    options.noAtomLabels = not bile_acid_core and not numbers and not elements
+    display_labels = {
+        atom.GetIdx(): atom_display_label(record, atom, numbers=numbers, elements=elements)
+        for atom in mol.GetAtoms()
+    }
     for atom, atom_id in zip(mol.GetAtoms(), atom_ids):
-        number = str(atom_id) if numbers else ""
-        element = atom.GetSymbol() if elements else ""
-        if element and atom.GetIsotope():
-            element = f"{atom.GetIsotope()}{element}"
-        charge = atom.GetFormalCharge()
-        if element and charge:
-            element += ("+" if charge > 0 else "−") + (str(abs(charge)) if abs(charge) != 1 else "")
+        label = display_labels[atom.GetIdx()]
         atom.SetAtomMapNum(0)
-        if numbers or elements:
-            options.atomLabels[atom.GetIdx()] = ":".join(filter(None, (element, number)))
+        if label:
+            options.atomLabels[atom.GetIdx()] = label
     Draw.rdMolDraw2D.PrepareAndDrawMolecule(drawer, mol, highlightAtoms=list(targets), highlightAtomColors=targets)
     atom_targets = []
     for atom, atom_id in zip(mol.GetAtoms(), atom_ids):
         position = drawer.GetDrawCoords(atom.GetIdx())
-        label = escape(f"{atom.GetSymbol()} atom {atom_id}", quote=True)
+        visible_label = display_labels[atom.GetIdx()]
+        label = escape(visible_label or atom.GetSymbol(), quote=True)
         selected_flag = str(atom_id in selected).lower()
         atom_targets.append(
             f'<circle cx="{position.x:.2f}" cy="{position.y:.2f}" r="13" data-atom="{atom_id}" '

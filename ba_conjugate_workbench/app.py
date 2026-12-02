@@ -13,8 +13,8 @@ from ba_conjugate_workbench.generation_workspace import render_generation
 from ba_conjugate_workbench.generation_jobs import show_generation_progress
 from ba_conjugate_workbench.inspection_workspace import render_inspection
 from ba_conjugate_workbench.preferences import (
-    ADD_WORKSPACE, LOAD_WORKSPACE, WORKSPACES, init_preferences, render_preferences, resolve_path, save_preferences,
-    setting_widget,
+    ADD_WORKSPACE, GENERATION_WORKSPACE, LOAD_WORKSPACE, WORKSPACES, init_preferences, render_preferences,
+    resolve_path, save_preferences, setting_widget,
 )
 from ba_conjugate_workbench.path_picker import path_picker
 from ba_conjugate_workbench.process_control import schedule_workbench_shutdown
@@ -175,7 +175,7 @@ def main():
         with st.expander("Most recent selected-generation report"):
             st.json(st.session_state.generation_outcomes, expanded=False)
     render_preferences()
-    if workspace == "Generation":
+    if workspace == GENERATION_WORKSPACE:
         render_generation()
     else:
         st.session_state.restore_approval_widget = True

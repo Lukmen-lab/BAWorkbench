@@ -8,6 +8,7 @@ All notable changes are documented here. The project follows semantic versioning
 
 - Added a previous-run loading workspace and native operating-system file and folder browsers for loading results and choosing paths.
 - Separated molecule registration and library maintenance into the **Add new core/modifier** workspace.
+- Renamed Generation to **Generate conjugations** and displayed conventional C3, C7, C12, and C24 labels on bile-acid core drawings.
 - Added visible multi-selection for reactants and controls for all established predefined reaction channels.
 - Moved candidate curation and filtering into Export and retained saved curation fields when reopening results.
 - Fixed the Windows launcher to find the existing Miniforge environment and run the source checkout directly.

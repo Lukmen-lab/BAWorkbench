@@ -14,7 +14,8 @@ from .path_picker import path_picker
 
 LOAD_WORKSPACE = "Load conjugations from previous run"
 ADD_WORKSPACE = "Add new core/modifier"
-WORKSPACES = ("Generation", ADD_WORKSPACE, LOAD_WORKSPACE, "Inspection", "Export")
+GENERATION_WORKSPACE = "Generate conjugations"
+WORKSPACES = (GENERATION_WORKSPACE, ADD_WORKSPACE, LOAD_WORKSPACE, "Inspection", "Export")
 FILE_PATHS = {
     "library_path": (),
     "template_path": (".yaml", ".yml"),
@@ -91,6 +92,8 @@ def read_settings(path: Path) -> dict:
         raise ValueError("Unsupported settings schema")
     values = document["settings"]
     settings = {key: values[key] if type(values.get(key)) is type(default) else default for key, default in DEFAULTS.items()}
+    if settings["workspace"] == "Generation":
+        settings["workspace"] = GENERATION_WORKSPACE
     if settings["workspace"] not in WORKSPACES:
         settings["workspace"] = DEFAULTS["workspace"]
     settings["generation_core_width"] = max(30, min(70, settings["generation_core_width"]))
@@ -125,6 +128,8 @@ def init_preferences() -> None:
         for key, value in values.items():
             state.setdefault(key, value)
         state._preferences_loaded = True
+    if state.workspace == "Generation":
+        state.workspace = GENERATION_WORKSPACE
     # Reattach persistent values before Streamlit cleans up widgets on hidden workspaces.
     for key in list(state):
         if key in DEFAULTS or key.startswith("keep_") or key in {

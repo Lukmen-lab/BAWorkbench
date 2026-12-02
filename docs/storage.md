@@ -18,7 +18,7 @@ Each record includes original input and format, canonical isomeric identity, map
 
 ### Backup and restore
 
-1. In Generation, open **Library backup and import**.
+1. In **Add new core/modifier**, open **Library backup and import**.
 2. Enter a new database filename and select **Create library backup**. The app publishes the complete SQLite snapshot without overwriting an existing file. The target filesystem must support hard links.
 3. To restore a copy, point **User library database** at a new database location in Settings. Enter the backup path and select **Import library revisions**.
 4. Import validates the source schema, integrity and molecular records. It merges immutable revisions transactionally, skips identical revisions, and rolls back a conflicting revision.

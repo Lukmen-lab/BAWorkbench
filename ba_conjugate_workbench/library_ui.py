@@ -1,4 +1,4 @@
-"""Custom library controls shared by Generation and Inspection."""
+"""Custom library controls shared by molecule design and Inspection."""
 
 from __future__ import annotations
 

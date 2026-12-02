@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
-from ba_conjugate_workbench.preferences import ADD_WORKSPACE, LOAD_WORKSPACE
+from ba_conjugate_workbench.preferences import ADD_WORKSPACE, GENERATION_WORKSPACE, LOAD_WORKSPACE
 
 
 APP_PATH = Path(__file__).resolve().parents[1] / "ba_conjugate_workbench" / "app.py"
@@ -59,9 +59,9 @@ def test_workspace_navigation_retains_selection_and_curation_draft():
     selected = app.session_state["selected_candidate_id"]
     app.radio(key="workspace").set_value("Export").run()
     app.text_area(key="curation_notes_input").set_value("Draft").run()
-    app.radio(key="workspace").set_value("Generation").run()
+    app.radio(key="workspace").set_value(GENERATION_WORKSPACE).run()
     assert not app.exception
-    assert [header.value for header in app.header] == ["Generation"]
+    assert [header.value for header in app.header] == [GENERATION_WORKSPACE]
     app.radio(key="workspace").set_value("Export").run()
     assert not app.exception
     assert [header.value for header in app.header] == ["Export"]
@@ -103,7 +103,7 @@ def test_registered_reactants_restore_and_filter_after_restart(tmp_path):
 
     second = AppTest.from_file(APP_PATH, default_timeout=60).run()
     assert second.radio(key="workspace").value == ADD_WORKSPACE
-    second.radio(key="workspace").set_value("Generation").run()
+    second.radio(key="workspace").set_value(GENERATION_WORKSPACE).run()
     second.checkbox(key=f"keep_choose_core_{saved['core'].molecule_id}").check().run()
     second.checkbox(key=f"keep_choose_modifier_{saved['modifier'].molecule_id}").check().run()
     assert not second.exception
@@ -111,7 +111,7 @@ def test_registered_reactants_restore_and_filter_after_restart(tmp_path):
     next(button for button in second.button if button.label == "Select all compatible").click().run()
     assert second.metric[0].value == "2 / 2"
     second.radio(key="workspace").set_value("Export").run()
-    second.radio(key="workspace").set_value("Generation").run()
+    second.radio(key="workspace").set_value(GENERATION_WORKSPACE).run()
     assert second.metric[0].value == "2 / 2"
     second.multiselect(key="keep_atom_selection_core").set_value([3]).run()
     assert second.metric[0].value == "0 / 1"
@@ -125,8 +125,8 @@ def test_library_design_is_separate_from_generation():
     assert len([widget for widget in app.text_input if widget.label == "Name"]) == 2
     assert any(widget.label == "Isomeric SMILES" for widget in app.text_area)
 
-    app.radio(key="workspace").set_value("Generation").run()
-    assert [header.value for header in app.header] == ["Generation"]
+    app.radio(key="workspace").set_value(GENERATION_WORKSPACE).run()
+    assert [header.value for header in app.header] == [GENERATION_WORKSPACE]
     assert not [widget for widget in app.text_input if widget.label == "Name"]
     assert not [widget for widget in app.button if widget.label in {"Register molecule", "Save new revision"}]
 
@@ -196,7 +196,7 @@ def test_export_filters_and_saves_curation(tmp_path):
 
 def test_molecule_choices_keep_multiple_checked_and_show_overflow():
     app = AppTest.from_file(APP_PATH, default_timeout=60).run()
-    app.radio(key="workspace").set_value("Generation").run()
+    app.radio(key="workspace").set_value(GENERATION_WORKSPACE).run()
     app.checkbox(key="keep_choose_core_predefined:core:CA").check()
     app.checkbox(key="keep_choose_core_predefined:core:DCA").check()
     modifier_keys = [widget.key for widget in app.checkbox if widget.key and widget.key.startswith("keep_choose_modifier_")]

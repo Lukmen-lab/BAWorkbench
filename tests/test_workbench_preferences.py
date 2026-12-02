@@ -6,7 +6,9 @@ import pytest
 import yaml
 
 from ba_conjugate_generator.exports import export_boltz_ligands
-from ba_conjugate_workbench.preferences import DEFAULTS, PATH_LABELS, read_settings, write_settings
+from ba_conjugate_workbench.preferences import (
+    DEFAULTS, GENERATION_WORKSPACE, PATH_LABELS, read_settings, write_settings,
+)
 
 
 def test_settings_path_roundtrip_and_corrupt_settings_retained(tmp_path: Path):
@@ -21,6 +23,12 @@ def test_settings_path_roundtrip_and_corrupt_settings_retained(tmp_path: Path):
     with pytest.raises(ValueError):
         read_settings(config)
     assert config.read_text(encoding="utf-8") == "{broken"
+
+
+def test_legacy_generation_workspace_name_is_migrated(tmp_path: Path):
+    config = tmp_path / "settings.json"
+    write_settings(config, {**DEFAULTS, "workspace": "Generation"})
+    assert read_settings(config)["workspace"] == GENERATION_WORKSPACE
 
 
 def test_boltz_yaml_preserves_alkene_stereo_and_refuses_collisions(tmp_path: Path):
