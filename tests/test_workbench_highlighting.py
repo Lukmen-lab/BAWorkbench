@@ -1,3 +1,5 @@
+from rdkit import Chem
+
 from ba_conjugate_workbench.data_loader import load_candidate_file
 from ba_conjugate_workbench.highlighting import conventional_ba_labels, infer_highlights, large_flexible_warning
 
@@ -30,3 +32,11 @@ def test_conventional_ba_labels_are_not_rdkit_position_numbers():
     assert "C24" in labels.values()
     assert {"C3", "C7", "C12", "C24"}.issubset(set(labels.values()))
     assert all(not label.startswith("C0") for label in labels.values())
+    spec = infer_highlights({**row, "core_atom_indices": "999", "partner_atom_indices": "999",
+                             "highlight_atom_indices": "999"})
+    mol = Chem.MolFromSmiles(row["isomeric_smiles"])
+    carbon, oxygen = spec.site_atoms
+    assert labels[carbon] == "C24"
+    assert carbon in spec.core_atoms and oxygen in spec.partner_atoms
+    assert set(spec.core_atoms).isdisjoint(spec.partner_atoms)
+    assert spec.new_bonds == [mol.GetBondBetweenAtoms(carbon, oxygen).GetIdx()]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
 
 from rdkit import Chem
 
@@ -69,6 +70,43 @@ def conventional_ba_labels(row: dict) -> dict[int, str]:
     return labels
 
 
+def _provenance_highlights(row, mol):
+    paths = row.get("generation_provenance")
+    try:
+        if isinstance(paths, str):
+            paths = json.loads(paths)
+        if not isinstance(paths, list) or not paths:
+            return None
+        path = paths[0]
+        mapped = Chem.MolFromSmiles(path["product_mapped_smiles"])
+        if mapped is None or mapped.GetNumAtoms() != mol.GetNumAtoms():
+            return None
+        match = mol.GetSubstructMatch(mapped, useChirality=True)
+        if not match:
+            return None
+        indices = {atom.GetAtomMapNum(): match[atom.GetIdx()] for atom in mapped.GetAtoms()}
+        spec = HighlightSpec()
+        template_atoms = {}
+        for role, group in (("core", spec.core_atoms), ("modifier", spec.partner_atoms)):
+            sites = {int(atom): int(label) for label, atom in path[f"{role}_site"].items()}
+            for link in path["atom_correspondence"]:
+                if link["role"] != role or link["product_atom_id"] is None:
+                    continue
+                idx = indices[link["product_atom_id"]]
+                group.append(idx)
+                if link["reactant_atom_id"] in sites:
+                    template_atoms[sites[link["reactant_atom_id"]]] = idx
+                    spec.site_atoms.append(idx)
+        for a, b, before, after in path["template"]["bond_edits"]:
+            if before is None and after is not None and a in template_atoms and b in template_atoms:
+                bond = _bond_between(mol, template_atoms[a], template_atoms[b])
+                if bond is not None:
+                    spec.new_bonds.append(bond)
+        return spec
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
 def infer_highlights(row: dict) -> HighlightSpec:
     smiles = candidate_smiles(row)
     mol = Chem.MolFromSmiles(smiles) if smiles else None
@@ -76,6 +114,9 @@ def infer_highlights(row: dict) -> HighlightSpec:
     if mol is None:
         spec.warnings.append("Highlighting unavailable: invalid or missing SMILES.")
         return spec
+    if exact := _provenance_highlights(row, mol):
+        exact.labels.update(conventional_ba_labels(row))
+        return exact
     spec.core_atoms = _parse_indices(row.get("core_atom_indices"))
     spec.partner_atoms = _parse_indices(row.get("partner_atom_indices"))
     spec.site_atoms = _parse_indices(row.get("highlight_atom_indices"))
@@ -83,18 +124,25 @@ def infer_highlights(row: dict) -> HighlightSpec:
     core = CORE_REGISTRY.get(str(row.get("parent_core_abbrev", "")))
     if core is not None:
         validation = validate_modified_site(core, mol, str(row.get("modified_position", "")))
-        if not spec.core_atoms:
+        if validation.core_atom_indices:
             spec.core_atoms = list(validation.core_atom_indices)
-        if not spec.partner_atoms:
             spec.partner_atoms = list(validation.partner_atom_indices)
-        if not spec.site_atoms:
             spec.site_atoms = list(validation.modified_atom_indices)
-        if not spec.new_bonds:
             spec.new_bonds = list(validation.new_bond_indices)
+            if validation.actual_position == "C24" and len(spec.site_atoms) == 2:
+                carbon, attachment = spec.site_atoms
+                if mol.GetAtomWithIdx(attachment).GetAtomicNum() == 8:
+                    # An ester linkage oxygen comes from the modifier.
+                    spec.core_atoms.remove(attachment)
+                    spec.partner_atoms.append(attachment)
+                    spec.new_bonds = [_bond_between(mol, carbon, attachment)]
     if not spec.partner_atoms and spec.core_atoms:
         core = set(spec.core_atoms)
         spec.partner_atoms = [atom.GetIdx() for atom in mol.GetAtoms() if atom.GetIdx() not in core]
     spec.labels.update(conventional_ba_labels(row))
+    for field in ("core_atoms", "partner_atoms", "site_atoms"):
+        setattr(spec, field, [idx for idx in getattr(spec, field) if idx < mol.GetNumAtoms()])
+    spec.new_bonds = [idx for idx in spec.new_bonds if idx < mol.GetNumBonds()]
     if not spec.core_atoms:
         spec.warnings.append("BA core heuristic did not match; core highlighting may be incomplete.")
     return spec

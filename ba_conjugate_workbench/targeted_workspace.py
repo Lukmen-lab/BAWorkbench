@@ -124,21 +124,14 @@ def _molecule_input(role, library, records, *, allow_editing=False):
             else:
                 selected.discard(record_id)
 
-    if len(options) < 10:
-        st.markdown(f"**Choose {role}**")
-        if role == "core" and not allow_editing and len(options) > 4:
-            with st.container(height=160):
-                render_choices(options)
-        else:
-            render_choices(options)
-    else:
-        with st.popover(f"Choose {role}", width="stretch"):
-            search = st.text_input(f"Search {role} library", key=f"keep_search_{role}").strip().casefold()
-            shown = [record for record in options if search in record.name.casefold() or search in record.molecule_id]
-            with st.container(height=160 if role == "core" and not allow_editing else 320):
-                if not shown:
-                    st.info("No matching molecules.")
-                render_choices(shown)
+    st.markdown(f"**Choose {role}**")
+    search = st.text_input(f"Search {role} library", key=f"keep_search_{role}").strip().casefold()
+    shown = [record for record in options if search in record.name.casefold() or search in record.molecule_id]
+    # Seven 24px checkbox rows plus the container's padding and border.
+    with st.container(height=202, gap=None):
+        if not shown:
+            st.info("No matching molecules.")
+        render_choices(shown)
 
     state[selection_key] = [key for key in by_id if key in selected]
     active = [by_id[key] for key in state[selection_key]]

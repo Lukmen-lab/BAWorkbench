@@ -40,6 +40,16 @@ def test_candidate_row_selection_updates_selected_details_state():
     assert app.session_state["selected_candidate_id"] == second_candidate
     assert app.session_state["last_detail_candidate_id"] == second_candidate
 
+    app.session_state["last_3d_result"] = object()
+    app.session_state["conformer_key"] = ("old structure",)
+    app.session_state["candidate_table"] = {"selection": {"rows": [], "columns": []}}
+    app.run().run()
+    assert not app.exception
+    assert app.session_state["selected_candidate_id"] == ""
+    assert app.session_state["last_detail_candidate_id"] == ""
+    assert app.session_state["last_3d_result"] is None
+    assert not app.get("iframe")
+
 
 def test_run_folder_control_exposes_discovered_runs():
     app = AppTest.from_file(APP_PATH, default_timeout=60).run()
