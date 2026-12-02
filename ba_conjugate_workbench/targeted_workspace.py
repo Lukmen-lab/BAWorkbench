@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from hashlib import sha256
 from itertools import product
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -19,6 +20,7 @@ from ba_conjugate_generator.selected_generation import generate_selected
 from .generation_jobs import start_generation
 from .library_ui import LIBRARY_ERRORS, render_copy, render_library_transfer, save_record, user_library
 from .molecule_viewer import atom_display_label, is_bile_acid_core, render_viewer
+from .path_picker import choose_native_path
 from .preferences import path_setting, resolve_path, setting_widget
 
 
@@ -28,10 +30,26 @@ def _draft(role, library, previous=None):
         st.caption("Keep atom-map numbers on corresponding atoms. Remove the number from an atom to allocate a new ID.")
     name = st.text_input("Name", value=previous.name if previous else "", key=f"keep_name_{suffix}")
     input_format = st.radio("Input format", ["SMILES", "MOL block"], horizontal=True, key=f"keep_input_format_{suffix}")
+    text_key = f"keep_{'smiles' if input_format == 'SMILES' else 'mol'}_{suffix}"
+    if input_format == "MOL block" and st.button("Open MOL file", key=f"open_mol_{suffix}"):
+        try:
+            selected = choose_native_path(
+                "Open MOL file", "", resolve_path(""), directory=False, allow_new=False, suffixes=(".mol",)
+            )
+            if selected:
+                path = Path(selected)
+                if path.suffix.lower() != ".mol":
+                    raise ValueError("Choose a .mol file.")
+                imported = path.read_text(encoding="utf-8-sig")
+                parse_mol_block(imported)
+                st.session_state[text_key] = imported
+                st.session_state.pop(f"keep_stereo_{suffix}", None)
+        except (OSError, ValueError, RuntimeError) as exc:
+            st.error(f"Could not open MOL file: {exc}")
     text = st.text_area(
         "Isomeric SMILES" if input_format == "SMILES" else "MOL connection table",
         value=(previous.mapped_smiles if input_format == "SMILES" else previous.mol_block) if previous else "",
-        key=f"keep_{'smiles' if input_format == 'SMILES' else 'mol'}_{suffix}",
+        key=text_key,
     )
     description = st.text_input("Description and annotations", value=previous.description if previous else "",
                                 key=f"keep_description_{suffix}")
@@ -376,6 +394,14 @@ def render_targeted_generation():
 def render_library_workspace():
     """Render molecule registration and library maintenance apart from generation."""
     st.header("Add new core/modifier")
+    with st.expander("Need SMILES or a MOL file?"):
+        st.markdown(
+            "Look up an existing compound in [PubChem](https://pubchem.ncbi.nlm.nih.gov/) "
+            "and paste its SMILES. For a new drawing, use a separately installed "
+            "[Ketcher Standalone](https://github.com/epam/ketcher/releases/tag/v3.21.0) "
+            "or [JSME](https://jsme-editor.github.io/) editor, then export a MOL file "
+            "and choose **MOL block → Open MOL file**. Review the stereochemistry before registering."
+        )
     state = st.session_state
     if message := state.pop("library_message", None):
         st.success(message)

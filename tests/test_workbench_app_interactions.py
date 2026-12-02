@@ -128,6 +128,31 @@ def test_registered_reactants_restore_and_filter_after_restart(tmp_path):
     assert not second.exception
 
 
+@pytest.mark.parametrize("role", ["core", "modifier"])
+def test_open_mol_file_registers_through_library_draft(tmp_path, role):
+    from rdkit import Chem
+    from rdkit.Chem import rdDepictor
+    from ba_conjugate_generator.molecular_library import MolecularLibrary
+
+    mol = Chem.MolFromSmiles("C[C@H](O)CO")
+    rdDepictor.Compute2DCoords(mol)
+    path = tmp_path / "editor export.mol"
+    path.write_text(Chem.MolToMolBlock(mol, forceV3000=True), encoding="utf-8")
+    app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    app.radio(key="workspace").set_value(ADD_WORKSPACE).run()
+    app.text_input(key=f"keep_name_{role}").set_value("Imported diol")
+    app.radio(key=f"keep_input_format_{role}").set_value("MOL block").run()
+    with patch("ba_conjugate_workbench.targeted_workspace.choose_native_path", return_value=str(path)):
+        app.button(key=f"open_mol_{role}").click().run()
+    assert not app.exception and not app.error
+    assert app.text_area(key=f"keep_mol_{role}").value == path.read_text(encoding="utf-8")
+    app.button(key=f"save_{role}").click().run()
+    records, _ = MolecularLibrary(tmp_path / "molecules.sqlite3").list()
+    assert [(record.category, record.isomeric_smiles) for record in records] == [
+        (role, Chem.MolToSmiles(mol))
+    ]
+
+
 def test_library_design_is_separate_from_generation():
     app = AppTest.from_file(APP_PATH, default_timeout=60).run()
     app.radio(key="workspace").set_value(ADD_WORKSPACE).run()

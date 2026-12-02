@@ -149,6 +149,17 @@ Click a path under **Settings** to open the operating system's native file or fo
 
 The targeted workflow supports six neutral connectivity templates, including amide and ester formation in both reactant orientations, sulfate esters, and phosphate esters. The original predefined batch workflow retains its existing chemistry. The in-app graphical drawing editor and a standalone executable are open release items. See the [license audit](LICENSE_AUDIT.md) and [development report](docs/development-report.md).
 
+### Import a molecule from an external editor
+
+BAWorkbench accepts single-molecule MDL `.mol` files in V2000 or V3000 format. Install an editor separately if you want to draw a new core or modifier.
+
+For an existing compound, you can also look it up in [PubChem](https://pubchem.ncbi.nlm.nih.gov/) and copy its SMILES into **Isomeric SMILES**. Verify that the record matches your intended stereoisomer.
+
+- **Ketcher**. Download `ketcher-standalone-3.21.0.zip` from the [official release](https://github.com/epam/ketcher/releases/tag/v3.21.0). Extract the archive and serve the folder containing its `index.html` with `python -m http.server 8766 --bind 127.0.0.1`. Open [the local editor](http://127.0.0.1:8766/), draw the molecule, and choose MOL in Ketcher's save dialog.
+- **JSME**. Download the distribution ZIP from the [official JSME site](https://jsme-editor.github.io/), extract it, and use the included editor example. Use its MOL export or copy the Molfile to a plain-text file ending in `.mol`. Review stereochemistry carefully when exchanging structures. An [upstream report](https://github.com/jsme-editor/jsme-editor.github.io/issues/58) describes stereo changes in a SMILES round trip.
+
+In BAWorkbench, open **Add new core/modifier**, enter a name under **Core** or **Modifier**, select **MOL block**, and click **Open MOL file**. Review the populated connection table, structure preview, and any stereochemistry warnings, then click **Register molecule**. You can also paste a MOL block directly. The editors are separately distributed examples. Their full offline workflows and round trips have not been certified with BAWorkbench.
+
 ## Reproducibility and tests
 
 Run the test suite from the repository root:
