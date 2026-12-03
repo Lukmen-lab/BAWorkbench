@@ -4,6 +4,12 @@ All notable changes are documented here. The project follows semantic versioning
 
 ## [Unreleased]
 
+## [0.2.1]
+
+- Expanded the default library to 24 bile acid cores, added L-ornithine, and provided 5β-cholane as a scaffold reference.
+- Added bulk selection and deselection to Workbench lists and included both attachment sites in generated candidate names.
+- Updated the Windows output picker to accept new folder names and added an overwrite confirmation for selected generation.
+
 ## [0.2.0]
 
 ### Extensible Workbench
