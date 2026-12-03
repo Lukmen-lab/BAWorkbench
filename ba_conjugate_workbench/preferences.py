@@ -186,6 +186,7 @@ def path_setting(key, label, *, context="", directory=None, allow_new=True, suff
         f"{context}{key}", label, st.session_state[key], base, accept,
         directory=key not in FILE_PATHS if directory is None else directory,
         allow_new=allow_new, suffixes=FILE_PATHS.get(key, ()) if suffixes is None else suffixes,
+        allow_folder_name=key == "selected_output",
     )
     return st.session_state[key]
 

@@ -13,6 +13,8 @@ import yaml
 from rdkit import Chem
 from rdkit.Chem import rdMolDescriptors
 
+from ba_conjugate_generator.cores import CHOLANE_REFERENCE_SMILES
+from ba_conjugate_generator.exports import RunDirectoryNotEmptyError
 from ba_conjugate_generator.molecules import parse_mol_block, prepare_molecule, predefined_molecules
 from ba_conjugate_generator.reaction_templates import OPPORTUNITY_LIMIT, discover, load_templates, matching_sites, record_key
 from ba_conjugate_generator.selected_generation import generate_selected
@@ -22,6 +24,7 @@ from .library_ui import LIBRARY_ERRORS, render_copy, render_library_transfer, sa
 from .molecule_viewer import atom_display_label, is_bile_acid_core, render_viewer
 from .path_picker import choose_native_path
 from .preferences import path_setting, resolve_path, setting_widget
+from .selection_widgets import bulk_selection_buttons, multiselect_with_all
 
 
 def _draft(role, library, previous=None):
@@ -144,7 +147,19 @@ def _molecule_input(role, library, records, *, allow_editing=False):
 
     st.markdown(f"**Choose {role}**")
     search = st.text_input(f"Search {role} library", key=f"keep_search_{role}").strip().casefold()
-    shown = [record for record in options if search in record.name.casefold() or search in record.molecule_id]
+    shown = [record for record in options if search in record.name.casefold() or search in record.molecule_id.casefold()]
+    bulk = bulk_selection_buttons(
+        role, has_options=bool(shown),
+        select_help=f"Select all {role}s matching the library origin and search.",
+        deselect_help=f"Clear all selected {role}s, including those hidden by the library filters.",
+    )
+    if bulk is True:
+        for record in shown:
+            state[f"keep_choose_{role}_{record.molecule_id}"] = True
+    elif bulk is False:
+        selected.clear()
+        for record_id in by_id:
+            state.pop(f"keep_choose_{role}_{record_id}", None)
     # Seven 24px checkbox rows plus the container's padding and border.
     with st.container(height=202, gap=None):
         if not shown:
@@ -243,9 +258,28 @@ def _viewer(record, templates):
             st.rerun()
 
     render_viewer(record, selected, all_group_atoms, reaction_atoms, role, pick)
-    atoms = st.multiselect("Selected atoms", list(labels), format_func=labels.__getitem__, key=atom_key)
-    chosen = st.multiselect("Functional groups", list(groups), key=group_key)
+    atoms = multiselect_with_all("Selected atoms", labels, format_func=labels.__getitem__, key=atom_key)
+    chosen = multiselect_with_all("Functional groups", groups, key=group_key)
     remembered[identity] = tuple(atoms), tuple(chosen)
+
+
+def _dismiss_selected_overwrite():
+    st.session_state.pop("selected_overwrite_request", None)
+
+
+@st.dialog("Overwrite existing output files?", on_dismiss=_dismiss_selected_overwrite)
+def _confirm_selected_overwrite(approved, output):
+    st.warning("This folder already contains files. Any output files with the same names will be replaced.")
+    st.code(str(output), language=None)
+    cancel, confirm = st.columns(2)
+    if cancel.button("Cancel", key="cancel_selected_overwrite"):
+        _dismiss_selected_overwrite()
+        st.rerun()
+    if confirm.button("Overwrite and generate", type="primary", key="confirm_selected_overwrite",
+                      disabled=bool(st.session_state.get("generation_job"))):
+        start_generation(approved, output, overwrite=True)
+        _dismiss_selected_overwrite()
+        st.rerun()
 
 
 def _opportunity_ui(cores, modifiers, templates):
@@ -337,11 +371,16 @@ def _opportunity_ui(cores, modifiers, templates):
     if st.button("Generate Selected Modifications", type="primary",
                  disabled=not approved or not target.strip() or bool(state.get("generation_job"))):
         output = resolve_path(target)
-        if output.exists():
-            st.error("Choose a new output directory to preserve the existing run.")
-        else:
+        try:
             start_generation(approved, output)
+        except RunDirectoryNotEmptyError:
+            state.selected_overwrite_request = (approved, output)
+        except OSError as exc:
+            st.error(str(exc))
+        else:
             st.rerun()
+    if request := state.get("selected_overwrite_request"):
+        _confirm_selected_overwrite(*request)
 
 
 def render_targeted_generation():
@@ -367,7 +406,7 @@ def render_targeted_generation():
     template_options = {f"{item.name} · {item.template_id} v{item.version}": item for item in templates}
     channel_key = "keep_enabled_templates"
     state[channel_key] = [name for name in state.get(channel_key, template_options) if name in template_options]
-    enabled = st.multiselect("Enabled reaction channels", list(template_options), key=channel_key)
+    enabled = multiselect_with_all("Enabled reaction channels", template_options, key=channel_key)
     templates = tuple(template_options[name] for name in enabled)
     with st.expander("Atom display"):
         for key, label in (
@@ -394,6 +433,9 @@ def render_targeted_generation():
 def render_library_workspace():
     """Render molecule registration and library maintenance apart from generation."""
     st.header("Add new core/modifier")
+    with st.expander("5β-cholane reference"):
+        st.markdown("5β-cholane is the unsubstituted scaffold. [PubChem CID 6857459](https://pubchem.ncbi.nlm.nih.gov/compound/6857459)")
+        st.code(CHOLANE_REFERENCE_SMILES, language=None)
     with st.expander("Need SMILES or a MOL file?"):
         st.markdown(
             "Look up an existing compound in [PubChem](https://pubchem.ncbi.nlm.nih.gov/) "

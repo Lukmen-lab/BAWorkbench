@@ -9,6 +9,7 @@ from ba_conjugate_workbench.highlighting import large_flexible_warning
 from ba_conjugate_workbench.library_ui import register_candidate
 from ba_conjugate_workbench.preferences import resolve_path, setting_widget
 from ba_conjugate_workbench.qc_view import qc_summary
+from ba_conjugate_workbench.selection_widgets import multiselect_with_all
 from ba_conjugate_workbench.structure_2d import depiction_svg
 from ba_conjugate_workbench.structure_3d import molblock_to_html
 from ba_conjugate_workbench.table_view import DETAIL_COLUMNS, OPTIONAL_COLUMNS, candidate_id_from_selection, display_columns
@@ -65,7 +66,7 @@ def render_inspection(df, cache_dir):
             st.warning(f"Could not load QC files: {exc}")
 
     st.subheader("Candidate Table")
-    optional = st.multiselect("Additional columns", [c for c in OPTIONAL_COLUMNS if c in visible.columns], key="keep_additional_columns")
+    optional = multiselect_with_all("Additional columns", [c for c in OPTIONAL_COLUMNS if c in visible.columns], key="keep_additional_columns")
     st.caption("Click a row to update Selected Candidate Details. Click a column header to sort.")
     table_df = visible[display_columns(visible, optional)].copy().reset_index(drop=True) if not visible.empty else visible.copy()
     table_key = f"candidate_table{st.session_state.get('table_revision', '')}"

@@ -137,6 +137,7 @@ def built_in_partners() -> list[Partner]:
         _p("L-phenylalanine", "phenylalanine", "N[C@@H](Cc1ccccc1)C(=O)O", ["amine", "carboxylic_acid"], [a, ac], "amino_acid"),
         _p("L-proline", "proline", "O=C(O)[C@@H]1CCCN1", ["secondary_amine", "carboxylic_acid"], [a, ac], "amino_acid"),
         _p("L-lysine", "lysine", "NCCCC[C@H](N)C(=O)O", ["amine", "carboxylic_acid"], [a, ac], "amino_acid"),
+        _p("L-ornithine", "ornithine", "C(C[C@@H](C(=O)O)N)CN", ["amine", "carboxylic_acid"], [a, ac], "amino_acid", notes="PubChem CID 6262. Both the alpha- and delta-amino groups are available for C24 amide formation."),
         _p("Beta-alanine", "beta-alanine", "NCCC(=O)O", ["amine", "carboxylic_acid"], [a, ac], "amino_acid", labels=["Beta-Alanine", "Beta-Alanine (as artifact)"], warnings=["artifact_label_present"]),
         _p("Biotin", "biotin", "O=C(O)CCCCC1SCC2NC(=O)N12", ["carboxylic_acid", "vitamin"], [ac], "vitamin"),
         _p("Pantothenic acid", "pantothenic acid", "CC(C)(CO)C(O)C(=O)NCCC(=O)O", ["carboxylic_acid", "alcohol", "vitamin"], [e, ac], "vitamin", synonyms=["Calcium pantothenate"], labels=["Calcium pantothenate"], notes="Calcium salt context collapsed to pantothenic acid chemistry only."),

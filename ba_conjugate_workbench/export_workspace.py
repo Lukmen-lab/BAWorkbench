@@ -8,12 +8,13 @@ from ba_conjugate_workbench.curation import CURATION_STATUSES, load_curation, sa
 from ba_conjugate_workbench.exports import export_docking_smiles, export_metadata_json, export_sdf, export_table
 from ba_conjugate_workbench.filters import FilterSpec, apply_filters, column_options, warning_flag_options
 from ba_conjugate_workbench.preferences import path_setting, resolve_path
+from ba_conjugate_workbench.selection_widgets import multiselect_with_all
 
 
 def _filter_choices(label, options, key):
     state = st.session_state
     state[key] = [value for value in state.get(key, []) if value in options]
-    return st.multiselect(label, options, key=key)
+    return multiselect_with_all(label, options, key=key)
 
 
 def _mass_filter(label, ceiling, key):

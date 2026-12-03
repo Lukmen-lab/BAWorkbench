@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ba_conjugate_generator.config import GeneratorConfig
 from ba_conjugate_generator.cores import get_cores
-from ba_conjugate_generator.exports import export_outputs
+from ba_conjugate_generator.exports import export_outputs, reserve_run_directory
 from ba_conjugate_generator.generator import generate_candidates, unmodified_record
 from ba_conjugate_generator.grouping import assign_structure_duplicate_groups, group_ids
 from ba_conjugate_generator.partners import load_partners
@@ -59,7 +59,8 @@ def run_generation(request: WorkbenchGenerationRequest) -> dict[str, object]:
         core.abbrev: sum(c.get("parent_core_abbrev") == core.abbrev for c in unmodified)
         for core in cores
     }
-    export_outputs(request.output, candidates, invalid, excluded)
+    with reserve_run_directory(Path(request.output)):
+        export_outputs(request.output, candidates, invalid, excluded)
     return {
         "output": str(request.output),
         "candidate_count": len(candidates),

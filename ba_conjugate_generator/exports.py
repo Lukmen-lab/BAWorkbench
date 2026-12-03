@@ -4,12 +4,45 @@ from __future__ import annotations
 
 import csv
 import json
+from contextlib import contextmanager
 from pathlib import Path
 import re
 
 import yaml
 
 from .grouping import duplicate_summary
+
+
+class RunDirectoryNotEmptyError(FileExistsError):
+    """The run directory already has contents."""
+
+
+def check_empty_run_directory(output: Path) -> None:
+    try:
+        has_contents = next(output.iterdir(), None) is not None
+    except FileNotFoundError:
+        return
+    except NotADirectoryError as exc:
+        raise FileExistsError("The output path is a file. Choose an empty output folder.") from exc
+    if has_contents:
+        raise RunDirectoryNotEmptyError("Choose an empty output folder to preserve the existing run.")
+
+
+@contextmanager
+def reserve_run_directory(output: Path, *, overwrite: bool = False):
+    """Allow one writer in the run directory."""
+    if not overwrite:
+        check_empty_run_directory(output)
+    output.mkdir(parents=True, exist_ok=True)
+    lock = output / ".baworkbench-run.lock"
+    with lock.open("x"):
+        pass
+    try:
+        if not overwrite and any(entry != lock for entry in output.iterdir()):
+            raise RunDirectoryNotEmptyError("Choose an empty output folder to preserve the existing run.")
+        yield
+    finally:
+        lock.unlink()
 
 
 FIELDNAMES = [

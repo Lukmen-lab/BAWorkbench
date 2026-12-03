@@ -1,7 +1,27 @@
 import pandas as pd
+import pytest
 
+from ba_conjugate_generator.cores import CORE_REGISTRY
 import ba_conjugate_workbench.generation_controls as generation_controls
 from ba_conjugate_workbench.generation_controls import WorkbenchGenerationRequest, run_generation
+
+
+def test_default_batch_exports_into_empty_folder_and_protects_saved_files(tmp_path):
+    request = WorkbenchGenerationRequest(
+        cores=list(CORE_REGISTRY), mode="primary_docking", output=tmp_path,
+        enabled_channels=frozenset(),
+    )
+    run_generation(request)
+    candidates_file = tmp_path / "candidates_full.csv"
+    original = candidates_file.read_bytes()
+    rows = pd.read_csv(candidates_file)
+    assert set(rows["parent_core_abbrev"]) == set(CORE_REGISTRY)
+    assert len(list((tmp_path / "boltz_ligands").glob("*.yaml"))) == len(CORE_REGISTRY)
+    assert not (tmp_path / ".baworkbench-run.lock").exists()
+
+    with pytest.raises(FileExistsError, match="empty output folder"):
+        run_generation(request)
+    assert candidates_file.read_bytes() == original
 
 
 def test_workbench_generation_includes_lca_and_tauro_conjugates(tmp_path):

@@ -7,6 +7,7 @@ from threading import Event
 
 import streamlit as st
 
+from ba_conjugate_generator.exports import check_empty_run_directory
 from ba_conjugate_generator.selected_generation import generate_approved, write_selected_run
 
 from .generation_controls import run_generation
@@ -26,7 +27,9 @@ class GenerationJob:
     future: object = None
 
 
-def start_generation(approvals, output):
+def start_generation(approvals, output, *, overwrite=False):
+    if not overwrite:
+        check_empty_run_directory(output)
     job = GenerationJob(len(approvals), output)
 
     def progress(completed):
@@ -34,8 +37,10 @@ def start_generation(approvals, output):
 
     def generate():
         candidates, outcomes = generate_approved(approvals, cancel=job.cancel, progress=progress)
+        if overwrite and job.cancel.is_set():
+            return candidates, outcomes, "The existing output was preserved after cancellation."
         try:
-            write_selected_run(output, candidates, outcomes)
+            write_selected_run(output, candidates, outcomes, overwrite=overwrite)
         except (OSError, ValueError) as exc:
             return candidates, outcomes, str(exc)
         return candidates, outcomes, None
@@ -46,13 +51,9 @@ def start_generation(approvals, output):
 
 def start_batch_generation(request):
     output = Path(request.output)
+    check_empty_run_directory(output)
     job = GenerationJob(None, output)
-
-    def generate():
-        output.mkdir(parents=True, exist_ok=False)
-        return run_generation(request)
-
-    job.future = _executor().submit(generate)
+    job.future = _executor().submit(run_generation, request)
     st.session_state.generation_job = job
 
 

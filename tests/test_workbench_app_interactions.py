@@ -246,6 +246,102 @@ def test_molecule_choices_keep_multiple_checked_and_show_overflow():
     assert int(app.metric[0].value.split("/")[-1].replace(",", "")) > 2
 
 
+def test_expanded_defaults_appear_in_both_generation_workflows():
+    app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    app.radio(key="workspace").set_value(ADD_WORKSPACE).run()
+    assert any(expander.label == "5β-cholane reference" for expander in app.expander)
+    app.text_input(key="keep_search_core").set_value("HDCA").run()
+    app.button(key="select_all_core").click().run()
+    assert app.checkbox(key="keep_choose_core_predefined:core:HDCA").value
+    app.radio(key="workspace").set_value(GENERATION_WORKSPACE).run()
+    app.text_input(key="keep_search_core").set_value("HDCA")
+    app.text_input(key="keep_search_modifier").set_value("ornithine").run()
+    app.button(key="select_all_modifier").click().run()
+    assert next(widget for widget in app.checkbox if widget.label == "L-ornithine · predefined").value
+    assert len(app.session_state["keep_core_registry"]) == 1
+    assert len(app.session_state["keep_modifier_registry"]) == 1
+    assert not app.exception and not app.error
+    assert int(app.metric[0].value.split("/")[-1].replace(",", "")) >= 2
+    app.text_input(key="keep_search_core").set_value("LCA").run()
+    assert "predefined:core:HDCA" in app.session_state["keep_core_registry"]
+    app.button(key="deselect_all_core").click().run()
+    assert app.session_state["keep_core_registry"] == []
+    app.text_input(key="keep_search_core").set_value("HDCA").run()
+    assert not app.checkbox(key="keep_choose_core_predefined:core:HDCA").value
+    assert len(app.session_state["keep_modifier_registry"]) == 1
+    app.button(key="deselect_all_modifier").click().run()
+    assert app.session_state["keep_modifier_registry"] == []
+    app.button(key="deselect_all_keep_enabled_templates").click().run()
+    assert app.multiselect(key="keep_enabled_templates").value == []
+
+    app.radio(key="keep_generation_workflow").set_value("Predefined bile acid reactions").run()
+    assert not app.exception and not app.error
+    choices = app.multiselect(key="keep_ba_core_selection")
+    assert len(choices.options) == 24
+    assert "HDCA" in choices.value and "5β-cholanic acid" in choices.value
+    assert "5β-cholane" not in choices.options
+    choices.set_value(["HDCA"]).run()
+    app.button(key="select_all_keep_ba_core_selection").click().run()
+    assert len(app.multiselect(key="keep_ba_core_selection").value) == 24
+    app.button(key="deselect_all_keep_ba_core_selection").click().run()
+    assert app.multiselect(key="keep_ba_core_selection").value == []
+    app.button(key="deselect_all_batch_channels").click().run()
+    channels = [widget.value for widget in app.checkbox if (widget.key or "").startswith("keep_legacy_channel_")]
+    assert channels and not any(channels)
+
+
+def test_bulk_selection_on_inspection_and_export_lists():
+    app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    app.button(key="select_all_keep_additional_columns").click().run()
+    columns = app.multiselect(key="keep_additional_columns")
+    assert columns.value == columns.options and columns.value
+    app.button(key="deselect_all_keep_additional_columns").click().run()
+    assert app.multiselect(key="keep_additional_columns").value == []
+    app.radio(key="workspace").set_value("Export").run()
+    app.button(key="select_all_keep_filter_parent_ba_core").click().run()
+    cores = app.multiselect(key="keep_filter_parent_ba_core")
+    assert cores.value == cores.options and cores.value
+    app.button(key="deselect_all_keep_filter_parent_ba_core").click().run()
+    assert app.multiselect(key="keep_filter_parent_ba_core").value == []
+    assert not app.exception and not app.error
+
+
+def test_selected_output_accepts_new_name_and_confirms_overwrite(tmp_path):
+    app = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    app.radio(key="workspace").set_value(GENERATION_WORKSPACE).run()
+    app.text_input(key="keep_search_core").set_value("HDCA")
+    app.text_input(key="keep_search_modifier").set_value("ornithine").run()
+    app.button(key="select_all_core").click().run()
+    app.button(key="select_all_modifier").click().run()
+    next(button for button in app.button if button.label == "Select all compatible").click().run()
+    output = tmp_path / "New run"
+    with patch("ba_conjugate_workbench.path_picker.choose_native_path", return_value=str(output)) as picker:
+        app.button(key="browse_selected_output").click().run()
+    assert picker.call_args.kwargs["folder_name"]
+    assert not output.exists()
+
+    output.mkdir()
+    existing = output / "candidates_full.csv"
+    existing.write_text("Original", encoding="utf-8")
+    with patch("ba_conjugate_workbench.path_picker.choose_native_path", return_value=str(output)) as picker:
+        app.button(key="browse_existing_selected_output").click().run()
+    assert not picker.call_args.kwargs["folder_name"]
+
+    def generate():
+        return next(button for button in app.button if button.label == "Generate Selected Modifications")
+
+    generate().click().run()
+    assert not app.exception and not app.error
+    assert app.button(key="confirm_selected_overwrite")
+    app.button(key="cancel_selected_overwrite").click().run()
+    assert existing.read_text(encoding="utf-8") == "Original"
+    generate().click().run()
+    with patch("ba_conjugate_workbench.targeted_workspace.start_generation") as start:
+        app.button(key="confirm_selected_overwrite").click().run()
+    assert start.call_args.args[1] == output
+    assert start.call_args.kwargs == {"overwrite": True}
+
+
 def test_generate_conjugations_can_remove_a_saved_user_core(tmp_path):
     from ba_conjugate_generator.molecular_library import MolecularLibrary
     from ba_conjugate_generator.molecules import prepare_molecule

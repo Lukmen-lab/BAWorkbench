@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import asdict
 
 from rdkit import Chem
@@ -31,7 +32,8 @@ PRIMARY_CHANNELS = {"C24_amide", "C24_ester", "BA_O_acyl", "BA_O_glycoside"}
 def candidate_identifiers(smiles: str, core_abbrev: str, partner_normalized_name: str, reaction_channel: str, position: str) -> tuple[str, str]:
     structure_id = f"BASTR_{hashlib.sha256(smiles.encode('utf-8')).hexdigest()[:24]}"
     token = hashlib.sha1(f"{structure_id}|{core_abbrev}|{partner_normalized_name}|{reaction_channel}|{position}".encode("utf-8")).hexdigest()[:12]
-    return f"{core_abbrev}_{token}", structure_id
+    filename_prefix = re.sub(r"[^a-zA-Z0-9_-]+", "_", core_abbrev)
+    return f"{filename_prefix}_{token}", structure_id
 
 
 def _category_for_partner(base: str, partner: Partner) -> str:
@@ -126,11 +128,13 @@ def _record(core: BileAcidCore, partner: Partner, product: ReactionProduct, conf
     docking_ready = validation.passed and not manual and "large_flexible_warning" not in warnings
     status = "site_validation_failed" if not validation.passed else ("manual_review_required" if manual else ("large_flexible_review" if "large_flexible_warning" in warnings else "ready"))
     category = _category_for_partner(product.candidate_category, partner)
-    attachment_name = f" ({product.partner_attachment_site})" if product.partner_attachment_site else ""
+    attachment = product.partner_attachment_site
+    if product.partner_attachment_atom_index is not None:
+        attachment = f"{attachment}, atom {product.partner_attachment_atom_index + 1}"
     return {
         "candidate_id": candidate_id,
         "structure_id": structure_id,
-        "candidate_name": f"{core.abbrev} {product.modified_position} {partner.partner_name} {product.bond_type}{attachment_name}",
+        "candidate_name": f"{core.abbrev} [{product.conjugation_site}] + {partner.partner_name} [{attachment}] ({product.bond_type})",
         "candidate_category": category,
         "parent_core_abbrev": core.abbrev,
         "parent_core_name": core.name,

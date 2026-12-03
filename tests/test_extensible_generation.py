@@ -108,7 +108,8 @@ def test_unrecognized_schema_is_preserved(tmp_path):
         assert db.execute("SELECT payload FROM legacy").fetchone() == ("original",)
 
 
-def test_exact_site_discovery_and_approval(tmp_path):
+@pytest.mark.parametrize("folder_exists", [False, True])
+def test_exact_site_discovery_and_approval(tmp_path, folder_exists):
     core = prepare_molecule("C[C@H](O)CO", "Diol", "core")
     modifier = prepare_molecule("CC(=O)O", "Acetate source", "modifier")
     automatic = discover(core, modifier)
@@ -127,12 +128,20 @@ def test_exact_site_discovery_and_approval(tmp_path):
     assert path["validation"]["stereo_status"] == "Fully specified"
     assert "data-atom" in viewer_svg(core, {oxygen}, set(), set(), hydrogens=True)
     run = tmp_path / "new run"
+    if folder_exists:
+        run.mkdir()
     write_selected_run(run, rows, outcomes)
     loaded = load_run_folder(run).candidates.iloc[0]
     assert loaded["generation_provenance"][0]["core"]["mapped_smiles"] == core.mapped_smiles
     assert (run / "boltz_ligands" / f"{rows[0]['candidate_id']}.yaml").is_file()
     with pytest.raises(FileExistsError):
         write_selected_run(run, rows, outcomes)
+    unrelated = run / "notes.txt"
+    unrelated.write_text("Keep this file", encoding="utf-8")
+    rows[0]["candidate_name"] = "Replacement candidate"
+    write_selected_run(run, rows, outcomes, overwrite=True)
+    assert load_run_folder(run).candidates.iloc[0]["candidate_name"] == "Replacement candidate"
+    assert unrelated.read_text(encoding="utf-8") == "Keep this file"
     with pytest.raises(ValueError, match="different reactant revision"):
         execute(replace(core, version=2), modifier, first)
 

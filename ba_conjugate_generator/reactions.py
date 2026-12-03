@@ -228,7 +228,7 @@ def c24_amides(core: BileAcidCore, partner: Partner) -> list[ReactionProduct]:
                     core.c24_site,
                     "amide",
                     generation_note=note,
-                    partner_attachment_site=attachment_site,
+                    partner_attachment_site=attachment_site or "amino N",
                     partner_attachment_atom_index=n_idx,
                 )
             )
@@ -247,7 +247,10 @@ def c24_esters(core: BileAcidCore, partner: Partner) -> list[ReactionProduct]:
     for o_idx in _alcohol_sites(partner.mol)[:4]:
         mol = _combine_and_bond(acid, carbon, partner.mol, o_idx)
         if mol:
-            products.append(ReactionProduct(mol, "C24_ester", "C24_ester_BA", core.c24_site, "ester"))
+            products.append(ReactionProduct(
+                mol, "C24_ester", "C24_ester_BA", core.c24_site, "ester",
+                partner_attachment_site="hydroxyl O", partner_attachment_atom_index=o_idx,
+            ))
     return products
 
 
@@ -262,7 +265,10 @@ def ba_o_acyl(core: BileAcidCore, partner: Partner, requested_position: str | No
             acyl, mapping = _remove_atom(partner.mol, leaving_oh)
             mol = _combine_and_bond(mapped_core, core_o, acyl, mapping[carbon])
             if mol:
-                products.append(ReactionProduct(mol, "BA_O_acyl", "BA_O_acyl_conjugate", site, "ester"))
+                products.append(ReactionProduct(
+                    mol, "BA_O_acyl", "BA_O_acyl_conjugate", site, "ester",
+                    partner_attachment_site="carboxyl C", partner_attachment_atom_index=carbon,
+                ))
     return products
 
 
@@ -315,7 +321,10 @@ def glycosides(core: BileAcidCore, partner: Partner, requested_position: str | N
             gly, mapping = _remove_atom(partner.mol, leaving_oh)
             mol = _combine_and_bond(mapped_core, core_o, gly, mapping[carbon])
             if mol:
-                products.append(ReactionProduct(mol, "BA_O_glycoside", "BA_O_glycoside", site, "glycosidic", ["anomeric_uncertainty"]))
+                products.append(ReactionProduct(
+                    mol, "BA_O_glycoside", "BA_O_glycoside", site, "glycosidic", ["anomeric_uncertainty"],
+                    partner_attachment_site="anomeric C", partner_attachment_atom_index=carbon,
+                ))
     return products
 
 
@@ -355,7 +364,11 @@ def sulfate_phosphate_esters(core: BileAcidCore, requested_position: str | None 
             mapped_core, core_o = _core_prepared_for_oxygen_bond(core, site)
             mol = _combine_and_bond(mapped_core, core_o, frag, mapping[central])
             if mol:
-                products.append(ReactionProduct(mol, channel, category, site, bond_type))
+                products.append(ReactionProduct(
+                    mol, channel, category, site, bond_type,
+                    partner_attachment_site="sulfate S" if channel == "BA_O_sulfation" else "phosphate P",
+                    partner_attachment_atom_index=central,
+                ))
     return products
 
 
@@ -384,6 +397,8 @@ def reactive_carbonyl_adducts(core: BileAcidCore, partner: Partner, requested_po
                         site,
                         "hemiacetal_or_carbonyl_adduct",
                         ["reactive_or_artifact_possible", "manual_review_required"],
+                        partner_attachment_site="carbonyl C",
+                        partner_attachment_atom_index=c_idx,
                     )
                 )
     return products

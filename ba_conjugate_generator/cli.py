@@ -51,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(required=True)
     gen = sub.add_parser("generate")
-    gen.add_argument("--cores", nargs="+", default=["CA", "CDCA", "DCA", "LCA", "UDCA", "7oxoCA", "7oxoCDCA"])
+    gen.add_argument("--cores", nargs="+", help="Core abbreviations (default: all predefined cores)")
     gen.add_argument("--partners", default=None)
     gen.add_argument("--output", default="outputs/run_001")
     gen.add_argument("--mode", default="broad_covalent", choices=["primary_docking", "broad_covalent", "manual_review"])
