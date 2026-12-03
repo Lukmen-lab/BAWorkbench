@@ -7,9 +7,9 @@
     "component": {
       "type": "application",
       "name": "baworkbench",
-      "version": "0.2.1",
-      "bom-ref": "pkg:pypi/baworkbench@0.2.1",
-      "purl": "pkg:pypi/baworkbench@0.2.1"
+      "version": "0.2.2",
+      "bom-ref": "pkg:pypi/baworkbench@0.2.2",
+      "purl": "pkg:pypi/baworkbench@0.2.2"
     }
   },
   "components": [
@@ -1618,7 +1618,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/baworkbench@0.2.1",
+      "ref": "pkg:pypi/baworkbench@0.2.2",
       "dependsOn": [
         "pkg:pypi/numpy@2.4.6",
         "pkg:pypi/openpyxl@3.1.5",

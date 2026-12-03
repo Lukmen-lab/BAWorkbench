@@ -65,7 +65,7 @@ def test_run_folder_control_exposes_discovered_runs():
 
 
 def test_workspace_navigation_retains_selection_and_curation_draft():
-    app = AppTest.from_file("ba_conjugate_workbench/app.py", default_timeout=60).run()
+    app = AppTest.from_file(APP_PATH, default_timeout=60).run()
     selected = app.session_state["selected_candidate_id"]
     app.radio(key="workspace").set_value("Export").run()
     app.text_area(key="curation_notes_input").set_value("Draft").run()
@@ -83,13 +83,13 @@ def test_workspace_navigation_retains_selection_and_curation_draft():
 
 
 def test_settings_commit_immediately_and_restore_in_new_session(tmp_path):
-    first = AppTest.from_file("ba_conjugate_workbench/app.py", default_timeout=60).run()
+    first = AppTest.from_file(APP_PATH, default_timeout=60).run()
     path = str(tmp_path / "science café")
     choose_path(first, "settings_curation_folder", path)
     first = AppTest.from_file(APP_PATH, default_timeout=60).run()
     first.checkbox(key="show_2d").set_value(False).run()
     first.radio(key="workspace").set_value("Export").run()
-    second = AppTest.from_file("ba_conjugate_workbench/app.py", default_timeout=60).run()
+    second = AppTest.from_file(APP_PATH, default_timeout=60).run()
     assert not second.exception
     assert second.session_state["curation_folder"] == path
     assert not second.session_state["show_2d"]

@@ -4,6 +4,10 @@ All notable changes are documented here. The project follows semantic versioning
 
 ## [Unreleased]
 
+## [0.2.2]
+
+- Fixed Workbench tests to locate the application by absolute path with Streamlit 1.68.
+
 ## [0.2.1]
 
 - Expanded the default library to 24 bile acid cores, added L-ornithine, and provided 5β-cholane as a scaffold reference.
